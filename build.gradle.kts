@@ -65,6 +65,9 @@ compuktersAddon {
 }
 
 val gameTest by sourceSets.creating
+tasks.named<ProcessResources>(gameTest.processResourcesTaskName) {
+    from("examples/station-loading/src/main.kt") { into("gametest/station-loading") }
+}
 kotlin.target.compilations.named(gameTest.name) {
     associateWith(kotlin.target.compilations.getByName("main"))
 }

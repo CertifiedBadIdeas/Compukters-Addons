@@ -36,6 +36,25 @@ including compatible tank subclasses. Active boilers retain the separate `create
 contract. Reshaping, replacement, unloading or loss of reachability invalidates an old handle.
 This API reads stock; it never fills tanks, loads chunks or pumps fluid.
 
+## Train stations (API 3.2)
+
+Name a Create Train Station with the Peripheral Configurator. A Guest project with addon
+`create` can read `TrainStation.named("platform").state()` from `create.trains`. Each sample
+contains the server tick, track connection, Create station name, and the UUID and display
+name of the present or approaching train. Only a train stopped at this station reports
+`present`. Approaching follows Create's native imminent-train query. An unlinked station
+reports `trackConnected == false`. With no visible train both flags are false and both train
+strings are empty. A disconnected or replaced peripheral handle expires.
+
+The [station loading example](examples/station-loading/src/main.kt) uses a normally disengaged
+programmable clutch to drive a belt. Bind and name the station `platform` and the clutch
+`loader`. For a board, place a Display Link on the computer and select **Computer text**.
+Import the [Guest project](examples/station-loading), or compile its source as `station-loading`
+in an addon-enabled terminal. Run it without arguments to print train names and UUIDs with
+the clutch untouched. Stop it, then run `station-loading <cargo-train-uuid>` to enable loading.
+The program samples every five game ticks. It engages the clutch only while the matching
+UUID is present and disengages it on departure. Renaming a train preserves its identity.
+
 ## Native Guest Kotlin
 
 Guest sources live in `src/contract/kotlin` and compile against the real Guest stdlib. Annotated interfaces

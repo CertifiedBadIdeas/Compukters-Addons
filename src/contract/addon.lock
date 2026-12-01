@@ -1,5 +1,6 @@
 lock 2
 record create.fluids.FluidTankState create.fluids.FluidTankState{gameTick:I64,fluid:STRING,amountMb:I32,capacityMb:I32,blockCount:I32}
+record create.trains.TrainStationState create.trains.TrainStationState{gameTick:I64,trackConnected:BOOL,stationName:STRING,approaching:BOOL,present:BOOL,trainId:STRING,trainName:STRING}
 operation create create 1 0 tombstone create.kinetics.KineticsBindings.acquireSpeedometer fun(Int):Int
 operation create create 1 1 active create.kinetics.KineticsBindings.speed fun(Int):Float
 operation create create 1 2 active create.kinetics.KineticsBindings.awaitSpeedChange fun(Int):Float
@@ -38,3 +39,4 @@ operation create create 1 34 tombstone create.fluids.FluidTankBindings.fluidTank
 operation create create 1 35 tombstone create.fluids.FluidTankBindings.fluidTankAcquireByName fun(String):Int
 operation create create 1 36 active create.fluids.FluidTankBindings.fluidTankState fun(Int):FluidTankState
 operation create create 1 37 active create.display.DisplayLinkBindings.displayLinkSetText fun(String):Unit
+operation create create 1 38 active create.trains.TrainStationBindings.trainStationState fun(Int):TrainStationState

@@ -36,6 +36,7 @@ internal class GuestComputerScenario(
     fun prepare(
         sequence: GameTestSequence,
         source: String,
+        vararg arguments: String,
     ) {
         sequence.thenExecute { computer.prepareTerminalAsync() }
         awaitText(sequence, ">\n")
@@ -60,7 +61,7 @@ internal class GuestComputerScenario(
         sequence.thenExecute { operation = command("kotlinc main.kt -o scenario") }
         awaitOperation(sequence)
         awaitText(sequence, "compiled: /home/scenario")
-        sequence.thenExecute { operation = command("scenario") }
+        sequence.thenExecute { operation = command((listOf("scenario") + arguments).joinToString(" ")) }
         awaitOperation(sequence)
     }
 

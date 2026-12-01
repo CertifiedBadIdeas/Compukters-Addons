@@ -29,9 +29,11 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager
 import com.simibubi.create.content.logistics.stockTicker.PackageOrder
 import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity
+import com.simibubi.create.content.trains.station.StationBlockEntity
 import create.CreateAddonContract
 import create.CreateCapabilityHandler
 import create.FluidTankState
+import create.TrainStationState
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.server.level.ServerLevel
@@ -125,6 +127,10 @@ object CreatePeripheralIntegration {
 
             is SpeedControllerBlockEntity -> {
                 CompuktersPeripheralDevice(contact.position, PeripheralKind.ROTATION_CONTROLLER.deviceKey)
+            }
+
+            is StationBlockEntity -> {
+                CompuktersPeripheralDevice(contact.position, PeripheralKind.TRAIN_STATION.deviceKey)
             }
 
             is StockTickerBlockEntity -> {
@@ -249,6 +255,10 @@ object CreatePeripheralIntegration {
                 } else {
                     null
                 }
+            }
+
+            is StationBlockEntity -> {
+                if (kind == PeripheralKind.TRAIN_STATION) TrainStationEndpoint(level, position, entity, reachable) else null
             }
 
             is StockTickerBlockEntity -> {
@@ -393,6 +403,9 @@ internal class CreateHostState(
 
     override fun fluidTankState(argument0: Int): AddonCallResult<FluidTankState> =
         withEndpoint<FluidTankAccess, FluidTankState>(argument0) { it.state() }
+
+    override fun trainStationState(argument0: Int): AddonCallResult<TrainStationState> =
+        withEndpoint<TrainStationEndpoint, TrainStationState>(argument0) { it.state() }
 
     override fun snapshot(argument0: Int): AddonCallResult<Int> {
         val endpoint = endpoint<StockTickerAccess>(argument0) ?: return endpointFailure()
@@ -586,6 +599,7 @@ internal class CreateHostState(
                 SpeedometerAccess::class -> PeripheralKind.SPEEDOMETER
                 StressometerAccess::class -> PeripheralKind.STRESSOMETER
                 RotationControllerAccess::class -> PeripheralKind.ROTATION_CONTROLLER
+                TrainStationEndpoint::class -> PeripheralKind.TRAIN_STATION
                 StockTickerAccess::class -> PeripheralKind.STOCK_TICKER
                 BoilerAccess::class -> PeripheralKind.BOILER
                 FluidTankAccess::class -> PeripheralKind.FLUID_TANK
@@ -637,6 +651,7 @@ internal class CreateHostState(
         return addonFailed(
             HostFailureKind.INPUT_OUTPUT,
             when (endpoint) {
+                is TrainStationEndpoint -> "Create train station was removed, disconnected, or unloaded"
                 is StockTickerAccess -> STALE_STOCK_TICKER_DETAIL
                 is BoilerAccess -> STALE_BOILER_DETAIL
                 is FluidTankAccess -> "Create fluid tank was removed, reconfigured, disconnected, or unloaded"
@@ -699,6 +714,7 @@ internal enum class PeripheralKind {
     FLUID_TANK,
     PUMP,
     CLUTCH,
+    TRAIN_STATION,
     ;
 
     val deviceKey: String
@@ -715,6 +731,7 @@ internal enum class PeripheralKind {
                 FLUID_TANK -> "create.fluids.FluidTank"
                 PUMP -> "create.actuators.Pump"
                 CLUTCH -> "create.actuators.Clutch"
+                TRAIN_STATION -> "create.trains.TrainStation"
             }
 }
 
@@ -812,6 +829,28 @@ private class RotationControllerEndpoint(
     override fun setTargetSpeed(speed: Int): Int {
         entity.targetSpeed.setValue(speed)
         return entity.targetSpeed.getValue()
+    }
+}
+
+private class TrainStationEndpoint(
+    level: ServerLevel,
+    position: BlockPos,
+    entity: StationBlockEntity,
+    reachable: () -> Boolean,
+) : BoundCreateEndpoint<StationBlockEntity>(level, position, entity, reachable) {
+    fun state(): TrainStationState {
+        val station = entity.station
+        val present = station?.presentTrain
+        val train = present ?: station?.imminentTrain
+        return TrainStationState(
+            level.gameTime,
+            station != null,
+            station?.name.orEmpty(),
+            train != null && present == null,
+            present != null,
+            train?.id?.toString().orEmpty(),
+            train?.name?.string.orEmpty(),
+        )
     }
 }
 
