@@ -75,6 +75,7 @@ object CreatePeripheralIntegration {
             CompuktersAddonHostFactory { computer ->
                 CreateAddonContract.host(
                     CreateHostState(
+                        computer = computer,
                         resolveSide = { side, kind -> resolveEndpoint(computer, side, kind) },
                         resolveName = { name, kind -> resolveNamedEndpoint(computer, name, kind) },
                         acquireSide = { side, kind -> computer.peripheralAt(contracts.getValue(kind), side) },
@@ -291,6 +292,7 @@ internal class CreateHostState(
     private val acquireSide: ((Int, PeripheralKind) -> Int)? = null,
     private val acquireName: ((String, PeripheralKind) -> Int)? = null,
     private val resolveHandle: ((Int, PeripheralKind) -> CreateDeviceEndpoint)? = null,
+    private val computer: CompuktersComputerContext? = null,
 ) : CreateCapabilityHandler {
     constructor(resolveSide: (Int, PeripheralKind) -> CreateDeviceEndpoint?) : this(
         resolveSide,
@@ -304,6 +306,9 @@ internal class CreateHostState(
     private var nextHandle = 1
     private var nextSnapshotHandle = 1
     private var resourcesUsed = false
+
+    override fun displayLinkSetText(argument0: String): AddonCallResult<Unit> =
+        ComputerTextSource.publish(checkNotNull(computer), argument0)
 
     // Host-state test helpers; Guest acquisition is owned by the generated typed provider.
     internal fun acquireSpeedometer(argument0: Int): AddonCallResult<Int> = acquire(argument0, PeripheralKind.SPEEDOMETER)

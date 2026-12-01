@@ -1,4 +1,5 @@
 {
   "block.compukters_create.programmable_pump": "Programmable Mechanical Pump",
-  "block.compukters_create.programmable_clutch": "Programmable Clutch"
+  "block.compukters_create.programmable_clutch": "Programmable Clutch",
+  "compukters_create.display_source.computer_text": "Computer text"
 }

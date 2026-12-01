@@ -37,3 +37,4 @@ operation create create 1 33 active create.actuators.ActuatorBindings.setClutchC
 operation create create 1 34 tombstone create.fluids.FluidTankBindings.fluidTankAcquire fun(Int):Int
 operation create create 1 35 tombstone create.fluids.FluidTankBindings.fluidTankAcquireByName fun(String):Int
 operation create create 1 36 active create.fluids.FluidTankBindings.fluidTankState fun(Int):FluidTankState
+operation create create 1 37 active create.display.DisplayLinkBindings.displayLinkSetText fun(String):Unit

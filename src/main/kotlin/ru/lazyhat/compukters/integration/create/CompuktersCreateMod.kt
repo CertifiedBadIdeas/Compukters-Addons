@@ -28,6 +28,7 @@ class CompuktersCreateMod(
 ) {
     init {
         ProgrammableActuators.register(bus)
+        ComputerTextSource.register(bus)
         CreatePeripheralIntegration.register()
     }
 
