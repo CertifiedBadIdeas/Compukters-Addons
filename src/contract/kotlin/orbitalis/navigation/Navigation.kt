@@ -87,8 +87,23 @@ value class EntrySummary(
     val velocity: Vector3d,
 )
 
+/** Local axes are starboard (+X), up (+Y), and aft (+Z). Positive closing speed means approaching.
+ * status is NONE, OUT_OF_RANGE or LIVE. Only LIVE samples contain physical measurements.
+ */
+value class ApproachSample(
+    val status: String,
+    val target: String,
+    val name: String,
+    val localOffset: Vector3d,
+    val closingSpeed: Double,
+    val relativeSpeed: Double,
+)
+
 @GuestService(bindings = "Navigation")
 interface Navigation {
+    @GuestCall(binding = "approach")
+    fun approach(): ApproachSample
+
     @GuestCall(binding = "observe")
     fun observe(): NavigationSample
 

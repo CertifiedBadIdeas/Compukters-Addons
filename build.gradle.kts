@@ -36,7 +36,7 @@ repositories {
     maven("https://api.modrinth.com/maven")
 }
 apply(from = "gradle/sable-libraries.gradle.kts")
-compuktersAddon { register("orbitalis", "1.2") }
+compuktersAddon { register("orbitalis", "1.3") }
 configurations.named("compuktersAddonTooling") {
     withDependencies {
         clear()

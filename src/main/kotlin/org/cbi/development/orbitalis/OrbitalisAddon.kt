@@ -36,6 +36,8 @@ import java.util.concurrent.Future
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import org.cbi.orbitalis.minecraft.integration.sable.ShipTransferParticipants
+import orbitalis.ApproachSample
+import org.cbi.orbitalis.minecraft.integration.sable.SableApproach
 import orbitalis.GravitySample
 import orbitalis.OrbitalisAddonContract
 import orbitalis.OrbitalisCapabilityHandler
@@ -69,6 +71,19 @@ private class GravityHost(private val computer: CompuktersComputerContext) : Orb
         if (!computer.level.hasChunkAt(computer.position) || !SableFlightGravity.isManaged(computer.level)) return null
         return (Sable.HELPER.getContaining(computer.level, computer.position) as? ServerSubLevel)
             ?.takeUnless { it.isRemoved || it.massTracker.centerOfMass == null || it.massTracker.mass <= 0.0 }
+    }
+
+    override fun approach(): AddonCallResult<ApproachSample> {
+        val ship = body() ?: return unavailable()
+        val target = SableApproach.target(ship)
+        val live = target?.let { SableApproach.reading(ship, it) }
+        if (live == null) {
+            val status = if (target == null) "NONE" else "OUT_OF_RANGE"
+            return addonCompleted(ApproachSample(status, target?.toString().orEmpty(), "", Vector3d(0.0, 0.0, 0.0), 0.0, 0.0))
+        }
+        val offset = live.localOffset
+        return addonCompleted(ApproachSample("LIVE", live.id.toString(), live.name,
+            Vector3d(offset.x, offset.y, offset.z), live.closingSpeed, live.relativeSpeed))
     }
 
     override fun observe(): AddonCallResult<NavigationSample> {

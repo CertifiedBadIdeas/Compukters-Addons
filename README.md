@@ -53,3 +53,7 @@ Boundary records are inferred from signatures without an annotation. Batch resul
 SDK 0.9 uses command ABI 2; older batch programs must be recompiled.
 The generated host validates declared parameter constraints and derives command eligibility.
 See the [SDK authoring guide](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/docs/developers/addon-development.md).
+
+`Navigation.approach()` observes the target explicitly designated on the Orbitalis map for this ship.
+Live instruments use same-chart hull centres and velocities. A sleeping or other-chart target
+returns `OUT_OF_RANGE` without loading it.
