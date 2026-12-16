@@ -202,7 +202,7 @@ object CreatePeripheralIntegration {
             }
 
             CompuktersPeripheralLookupStatus.TOPOLOGY_LIMIT_EXCEEDED -> {
-                CreateNamedResolution.Failed(HostFailureKind.UNAVAILABLE, "Peripheral cable topology limit was exceeded")
+                CreateNamedResolution.Failed(HostFailureKind.UNAVAILABLE, "Peripheral discovery limit exceeded")
             }
         }
     }

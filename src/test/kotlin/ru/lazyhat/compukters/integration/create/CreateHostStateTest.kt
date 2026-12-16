@@ -213,7 +213,7 @@ class CreateHostStateTest {
     }
 
     @Test
-    fun `named reachability stays invalid after a cable reconnects`() {
+    fun `named handle stays invalid after reachability returns`() {
         var connected = true
         val valid = latchingValidity { connected }
 
