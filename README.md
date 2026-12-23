@@ -29,7 +29,18 @@ Capability `createaddition:createaddition` version 1.0 introduces operation 0, r
 changing the platform bundle format, existing capability IDs or VM/native ABI. Host snapshots use the standard
 NeoForge fluid capability and upstream public heat/burn-time accessors; no mirrored fuel state is persisted.
 
-Build against this checkout after staging its SDK:
+## Build dependencies
+
+Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
+the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
+`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
+
+Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
+root first. The nested build selects that workspace automatically. For a different workspace,
+pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
+pass `-PcompuktersDependencyMode=release`.
+
+To run the workspace GameTests:
 
 ```sh
 ./gradlew-sandbox-dev-parallel-summary stageAddonDevelopmentDependencies # Compukters root
