@@ -95,9 +95,9 @@ dependencies {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
     })
-    neoForge("net.neoforged:neoforge:21.1.252")
-    modImplementation("maven.modrinth:sable:fg9dTRz9")
-    modImplementation("maven.modrinth:create-cosmonatics:HuCMavv8") { isTransitive = false }
+    neoForge("net.neoforged:neoforge:21.1.268")
+    modImplementation("maven.modrinth:sable:vmXpTRHT")
+    modImplementation("maven.modrinth:create-cosmonatics:ra9FEsE4") { isTransitive = false }
     modImplementation("com.simibubi.create:create-1.21.1:6.0.10-280:slim") { isTransitive = false }
     modImplementation("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1")
     modCompileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6")
@@ -117,13 +117,13 @@ dependencies {
     add(gameTest.implementationConfigurationName, developmentMod)
     transferPropulsionMod.orNull?.let {
         add(gameTest.runtimeOnlyConfigurationName, files(rootProject.file(it)))
-        modRuntimeOnly("maven.modrinth:create-propulsion-simulated:H13U56dc") { isTransitive = false }
+        modRuntimeOnly("maven.modrinth:create-propulsion-simulated:wejNGLcX") { isTransitive = false }
     }
     listOf(
         "org.jetbrains.kotlin:kotlin-stdlib:2.4.10",
-        "io.github.oshai:kotlin-logging-jvm:8.0.4",
+        "io.github.oshai:kotlin-logging-jvm:8.0.7",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
-        "org.tukaani:xz:1.12",
+        "org.tukaani:xz:1.13",
     ).forEach { forgeRuntimeLibrary(it) { isTransitive = false } }
 }
 loom {

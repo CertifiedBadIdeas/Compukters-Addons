@@ -1,7 +1,7 @@
 # Compukters: Cosmonautics
 
 Independent Minecraft 1.21.1 / NeoForge addon for [Compukters](https://github.com/CertifiedBadIdeas/Compukters)
-and [Create: Cosmonautics](https://modrinth.com/mod/create-cosmonatics/version/HuCMavv8).
+and [Create: Cosmonautics](https://modrinth.com/mod/create-cosmonatics/version/ra9FEsE4).
 
 The addon exposes request-only space telemetry through Guest Kotlin `cosmonautics.space.Space`.
 It does not yet control Cosmonautics engines or provide a launch autopilot.
@@ -16,7 +16,7 @@ Run Gradle on JDK 25 with a Java 21 toolchain available. In a Compukters workspa
 ./gradlew-sandbox-dev-parallel runClient
 ```
 
-The standalone development runtime pins Cosmonautics 26.08.307 (`HuCMavv8`), Create 6.0.10, Sable 2.0.6 and the
+The standalone development runtime pins Cosmonautics 26.12.310 (`ra9FEsE4`), Create 6.0.10, Sable 2.0.7 and the
 Aeronautics 1.3.2 bundle, including Simulated and Offroad. Cosmonautics supplies both `rocketnautics` and
 `dimensional_sable`. Loom development runs explicitly load the nested Aeronautics and Sable dependencies.
 The shared `addons/dev` client/server stand also composes this addon with the other independent Compukters addons.
@@ -88,7 +88,7 @@ radial trajectories (sine of the position/velocity angle <= 1e-12) return `UNAVA
 Scaling before normalization supports subnormal and near-maximum finite components without squared-norm overflow.
 A non-planet orbital frame does not require a linked Minecraft dimension for these directions.
 
-**Pinned coordinate convention:** Cosmonautics 26.08.307's `SubLevelPhysicsSystemMixin` passes cancelled **world**
+**Pinned coordinate convention:** Cosmonautics 26.12.310's `SubLevelPhysicsSystemMixin` passes cancelled **world**
 velocity components to `DeepSpaceInstance.applyVelocity`; the instance adds those components directly to its current
 orbital-frame PV velocity. Thus the directions use the same component axes as Sable world thrust for this pinned
 implementation; a new rotation between these axes would be incorrect. This is an upstream operational convention,

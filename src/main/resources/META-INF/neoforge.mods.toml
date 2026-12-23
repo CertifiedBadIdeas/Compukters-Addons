@@ -33,7 +33,7 @@ side="BOTH"
 [[dependencies.compukters_cosmonautics]]
 modId="rocketnautics"
 type="required"
-versionRange="[26.08.307]"
+versionRange="[26.12.310]"
 ordering="AFTER"
 side="BOTH"
 
