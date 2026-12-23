@@ -75,8 +75,8 @@ public abstract class VectorThrusterControlMixin implements VectorThrusterContro
                                                boolean clientPacket, CallbackInfo callback) {
         if (!clientPacket && PropulsionGuestIntegration.isControlled(this)) {
             // Keep current redstone inputs and configuration, never a program's steering target or tween.
-            float x = Math.clamp((tag.getInt("WestSignal") - tag.getInt("EastSignal")) / 15f, -1f, 1f);
-            float y = Math.clamp((tag.getInt("DownSignal") - tag.getInt("UpSignal")) / 15f, -1f, 1f);
+            float x = Math.clamp((tag.getFloat("WestSignal") - tag.getFloat("EastSignal")) / 15f, -1f, 1f);
+            float y = Math.clamp((tag.getFloat("DownSignal") - tag.getFloat("UpSignal")) / 15f, -1f, 1f);
             tag.putFloat("TargetVectorX", x);
             tag.putFloat("TargetVectorY", y);
             tag.putFloat("CurrentVectorX", x);

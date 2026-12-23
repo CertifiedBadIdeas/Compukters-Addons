@@ -157,6 +157,7 @@ object CreativeVectorThrusterLatencyGameTests {
                         ?.toLong()
                 helper.assertTrue(source != null && read != null, "Missing latency sample timestamps: $text")
                 val sample = samples[index]
+                helper.assertTrue(sample.vector90Tick != null, "Nozzle did not reach 90% in sample $index")
                 val vectorApplied = requireNotNull(sample.vectorAppliedTick)
                 val throttleApplied = requireNotNull(sample.throttleAppliedTick)
                 val vector = requireNotNull(sample.vectorTick)
@@ -232,6 +233,12 @@ object CreativeVectorThrusterLatencyGameTests {
         position: BlockPos,
         state: BlockState,
     ) : CreativeVectorThrusterBlockEntity(position, state) {
+        // Propulsion 2 advances a mounted nozzle on physics steps. The fixture freezes the hull.
+        override fun tick() {
+            super.tick()
+            advanceVector(0.05)
+        }
+
         var recordMutation: ((ObservedThruster) -> Unit)? = null
 
         override fun setChanged() {

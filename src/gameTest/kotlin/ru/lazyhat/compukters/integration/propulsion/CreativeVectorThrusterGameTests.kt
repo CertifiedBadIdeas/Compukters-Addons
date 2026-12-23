@@ -34,6 +34,7 @@ import net.minecraft.gametest.framework.GameTestInfo
 import net.minecraft.gametest.framework.GameTestListener
 import net.minecraft.gametest.framework.GameTestRunner
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.properties.AttachFace
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -218,6 +219,11 @@ object CreativeVectorThrusterGameTests {
             helper.assertTrue(thruster.throttle == 0.375f, "Vector throttle did not reach actual block")
             helper.assertTrue(thruster.hasPeripheralThrustOverride(), "Custom vector thrust was not set")
             // Live redstone changes must be retained without overwriting the program's steering.
+            // Propulsion 2 rejects signals on links without a frequency.
+            thruster.westLink.setFrequency(true, Items.IRON_INGOT.defaultInstance)
+            thruster.eastLink.setFrequency(true, Items.GOLD_INGOT.defaultInstance)
+            thruster.downLink.setFrequency(true, Items.COPPER_INGOT.defaultInstance)
+            thruster.upLink.setFrequency(true, Items.DIAMOND.defaultInstance)
             thruster.westLink.setReceivedStrength(3)
             thruster.eastLink.setReceivedStrength(9)
             thruster.downLink.setReceivedStrength(12)
