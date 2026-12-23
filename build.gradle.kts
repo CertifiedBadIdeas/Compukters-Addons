@@ -38,7 +38,7 @@ gameTest.runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets
 dependencies {
     minecraft("net.minecraft:minecraft:1.21.1")
     mappings(loom.officialMojangMappings())
-    neoForge("net.neoforged:neoforge:21.1.252")
+    neoForge("net.neoforged:neoforge:21.1.268")
     modImplementation("com.simibubi.create:create-1.21.1:6.0.10-280:slim") { isTransitive = false }
     modImplementation("maven.modrinth:create-connected:nu0SRAzo") { isTransitive = false }
     modImplementation("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1")
@@ -56,8 +56,8 @@ dependencies {
     testImplementation("ru.lazyhat.compukters:compukters-addon-neoforge-1.21.1:$sdkVersion")
     testImplementation(kotlin("test"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    listOf("org.jetbrains.kotlin:kotlin-stdlib:2.4.10", "io.github.oshai:kotlin-logging-jvm:8.0.4",
-        "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0", "org.tukaani:xz:1.12"
+    listOf("org.jetbrains.kotlin:kotlin-stdlib:2.4.10", "io.github.oshai:kotlin-logging-jvm:8.0.7",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0", "org.tukaani:xz:1.13"
     ).forEach { forgeRuntimeLibrary(it) { isTransitive = false } }
 }
 loom {
