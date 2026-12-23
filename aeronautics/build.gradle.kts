@@ -24,12 +24,9 @@ plugins {
     id("ru.lazyhat.compukters.addon")
     id("org.jmailen.kotlinter")
 }
+apply(from = rootProject.file("gradle/addon.gradle.kts"))
 group = "ru.lazyhat.compukters"
-version = providers.gradleProperty("addonVersion").get()
-base { archivesName.set("compukters-aeronautics-1.21.1-neoforge") }
-val sdk = Properties().apply {
-    file(gradle.extra["compuktersSdkDirectory"].toString()).resolve("sdk.properties").inputStream().use(::load)
-}
+val sdk = gradle.extra["addonMetadata"] as Properties
 val sdkVersion = sdk.getProperty("sdkVersion")
 val targetLine = sdk.getProperty("modVersion").split('.').take(2).joinToString(".")
 base { archivesName.set("compukters-aeronautics-1.21.1-neoforge-$targetLine") }
@@ -45,9 +42,8 @@ repositories {
     maven("https://maven.createmod.net")
     maven("https://maven.ithundxr.dev/snapshots")
 }
-apply(from = "gradle/sable-libraries.gradle.kts")
+apply(from = rootProject.file("gradle/sable-libraries.gradle.kts"))
 apply(from = "gradle/aeronautics-libraries.gradle.kts")
-apply(from = "gradle/workspace-sdk.gradle.kts")
 compuktersAddon { register("aeronautics", "1.0") }
 
 val gameTest by sourceSets.creating
@@ -57,9 +53,9 @@ configurations[gameTest.runtimeOnlyConfigurationName].extendsFrom(configurations
 gameTest.compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
 gameTest.runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
 dependencies {
-    minecraft("net.minecraft:minecraft:1.21.1")
+    minecraft(libs.minecraft)
     mappings(loom.officialMojangMappings())
-    neoForge("net.neoforged:neoforge:21.1.268")
+    neoForge(libs.neoforge)
     modImplementation("com.simibubi.create:create-1.21.1:6.0.10-280:slim") { isTransitive = false }
     modImplementation("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1")
     modCompileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6")

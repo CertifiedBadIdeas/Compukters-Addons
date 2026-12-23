@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="Apache-2.0"
 [[mods]]
 modId="compukters_orbitalis"
-version="1.3"
+version="${addon_version}"
 displayName="Compukters: Orbitalis"
 authors="lazyhat"
 description="Read-only celestial observations and engines-off coast forecasts for Guest programs."

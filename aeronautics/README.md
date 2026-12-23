@@ -90,20 +90,13 @@ degrees. Closing the handle or ending the program returns the mount to redstone 
 
 ## Development
 
-Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
-the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
-`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
-
-Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
-root first. The nested build selects that workspace automatically. For a different workspace,
-pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
-pass `-PcompuktersDependencyMode=release`.
+Run `./gradlew :aeronautics:build` from the [repository root](../README.md). Use `-Paddon=aeronautics` to configure just this addon.
 
 To run the checks and GameTests against a separate source checkout:
 
 ```sh
-./gradlew-sandbox-dev-parallel-summary check -PcompuktersWorkspace=/path/to/Compukters
-./gradlew-sandbox-dev-parallel runGameTestServer -PcompuktersWorkspace=/path/to/Compukters
+./gradlew -Paddon=aeronautics check -PcompuktersWorkspace=/path/to/Compukters
+./gradlew -Paddon=aeronautics runGameTestServer -PcompuktersWorkspace=/path/to/Compukters
 ```
 
 Prepare `stageAddonDevelopmentDependencies` in the selected Compukters checkout first. Run

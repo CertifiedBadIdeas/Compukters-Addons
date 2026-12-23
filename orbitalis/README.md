@@ -8,51 +8,17 @@ The mod ID is `compukters_orbitalis`; the Orbitalis Guest API version is 1.3.
 Required mods: Compukters, Orbitalis and Sable 2.0.7. Propulsion is needed only by Guest programs
 that use its separate thruster API. This repository does not depend on a consumer or development stand.
 
-## Standalone build
+## Build
 
-Run Gradle on JDK 25 with a Java 21 toolchain. Supply a named Orbitalis development JAR
-from the 0.2.0 development line, including ship transfer and approach APIs.
-
-```sh
-./gradlew build -PorbitalisDevJar=/path/to/orbitalis-development-mod.jar
-```
-
-This downloads the Compukters 0.7.0 SDK and verifies its SHA-256. To use an unpacked SDK
-such as 9.0, add `-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory with
-`sdk.properties`. To build the upstream dependency from source, replace the JAR option
-with `-PorbitalisCheckout=/path/to/Orbitalis`.
-
-## Source development
-
-The normal checkout is `Compukters/addons/orbitalis`, with an Orbitalis source checkout beside Compukters:
-
-```text
-workspace/
-├── Orbitalis/
-└── Compukters/
-    └── addons/orbitalis/
-```
-
-Run Gradle with JDK 25 and install a Java 21 toolchain. Prepare the SDK in the selected Compukters
-checkout first, then import this repository into the IDE or build it without additional properties:
+From the [repository root](../README.md), supply a named Orbitalis development JAR
+from the 0.2.0 line with ship transfer and approach APIs.
 
 ```sh
-../../gradlew stageAddonDevelopmentDependencies
-./gradlew check developmentModJar
+./gradlew :orbitalis:build -PorbitalisDevJar=/path/to/orbitalis-development-mod.jar
 ```
 
-The nested build detects the Compukters checkout. The default upstream path is
-`orbitalisCheckout=../../../Orbitalis`. Override these paths for another layout:
-
-```sh
-./gradlew check -PcompuktersWorkspace=/path/to/Compukters -PorbitalisCheckout=/path/to/Orbitalis
-```
-
-The build compiles against those local sources and the prepared local SDK. It does not launch
-Minecraft as part of `check`. The stable development archive is
-`build/devlibs/compukters-orbitalis-development-mod.jar`; independent client compositions may consume it.
-
-This repository preserves the original addon's extracted history from Orbitalis-Compukters-Dev.
+Alternatively use `-PorbitalisCheckout=/path/to/Orbitalis`. The `:orbitalis:developmentModJar`
+task produces `orbitalis/build/devlibs/compukters-orbitalis-development-mod.jar`.
 
 ## Native Guest Kotlin
 

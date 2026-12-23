@@ -30,16 +30,15 @@ plugins {
     id("ru.lazyhat.compukters.addon")
 }
 
+apply(from = rootProject.file("gradle/addon.gradle.kts"))
 group = "ru.lazyhat.compukters"
-val compuktersSdk = Properties().apply {
-    File(gradle.extra["compuktersSdkDirectory"].toString()).resolve("sdk.properties").inputStream().use(::load)
-}
+val compuktersSdk = gradle.extra["addonMetadata"] as Properties
 val addonSdkVersion = compuktersSdk.getProperty("sdkVersion")
 
 base {
     archivesName.set("compukters-create-1.21.1-neoforge")
 }
-apply(from = "gradle/addon-versioning.gradle.kts")
+apply(from = rootProject.file("gradle/addon-versioning.gradle.kts"))
 
 kotlin {
     jvmToolchain(21)
@@ -58,7 +57,6 @@ architectury {
     neoForge()
 }
 
-apply(from = "gradle/workspace-sdk.gradle.kts")
 
 compuktersAddon {
     register("create")
@@ -100,14 +98,14 @@ val compuktersDevelopmentMod = if (gradle.extra["compuktersWorkspaceMode"] == tr
 }
 
 dependencies {
-    minecraft("net.minecraft:minecraft:1.21.1")
+    minecraft(libs.minecraft)
     mappings(
         loom.layered {
             officialMojangMappings()
             parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
         },
     )
-    neoForge("net.neoforged:neoforge:21.1.268")
+    neoForge(libs.neoforge)
 
     runtimeOnly(compuktersDevelopmentMod)
     add(gameTest.implementationConfigurationName, compuktersDevelopmentMod)

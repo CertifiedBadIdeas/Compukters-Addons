@@ -1,7 +1,6 @@
 # Compukters: Crafts & Additions
 
-Independent NeoForge 1.21.1 integration for **Create: Crafts & Additions 1.7.2**. This build is pinned as the `addons/createaddition` Git submodule in the
-Compukters workspace and depends on the public addon SDK and upstream mods, without importing other Compukters addons.
+Independent NeoForge 1.21.1 integration for **Create: Crafts & Additions 1.7.2**. The module depends on the public addon SDK and upstream mods.
 Its initial API version is **1.0** and its bounded base-mod compatibility comes from the staged SDK.
 
 Applying a straw creates a liquid Blaze Burner. The configurator can bind and name that burner; Guest programs
@@ -31,21 +30,12 @@ NeoForge fluid capability and upstream public heat/burn-time accessors; no mirro
 
 ## Build dependencies
 
-Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
-the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
-`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
-
-Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
-root first. The nested build selects that workspace automatically. For a different workspace,
-pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
-pass `-PcompuktersDependencyMode=release`.
+Run `./gradlew :createaddition:build` from the [repository root](../README.md). Use `-Paddon=createaddition` to configure just this addon.
 
 To run the workspace GameTests:
 
 ```sh
-./gradlew-sandbox-dev-parallel-summary stageAddonDevelopmentDependencies # Compukters root
-cd addons/createaddition
-./gradlew-sandbox-dev-parallel-summary check runGameTestServer
+./gradlew -Paddon=createaddition check runGameTestServer
 ```
 
 Gradle runs on JDK 25; Minecraft and the addon target JDK 21. Workspace sandbox builds initialize their independent

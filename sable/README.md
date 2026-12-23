@@ -11,17 +11,7 @@ Create/Sable/Propulsion and Aeronautics development, use the
 [all-addon stand](https://certifiedbadideas.github.io/Compukters/DEV-STAND/).
 ## Build dependencies
 
-Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
-the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
-`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
-
-Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
-root first. The nested build selects that workspace automatically. For a different workspace,
-pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
-pass `-PcompuktersDependencyMode=release`.
-
-Only pushed version tags publish this addon. Its release contains the production JAR, named development JAR,
-Guest API bundle and SHA256 inventory. Ordinary commits produce no GitHub Releases.
+Run `./gradlew :sable:build` from the [repository root](../README.md). Use `-Paddon=sable` to configure just this addon.
 
 The Guest physics API uses value snapshots and the shared stdlib math types: `Vector3d` for vectors,
 `Rotation3d` for validated orientation and row-major `Matrix3d` for inertia. Read raw quaternion components

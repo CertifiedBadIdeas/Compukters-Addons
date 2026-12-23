@@ -16,17 +16,7 @@ Create/Sable/Propulsion and Aeronautics development, use the
 
 ## Build dependencies
 
-Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
-the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
-`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
-
-Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
-root first. The nested build selects that workspace automatically. For a different workspace,
-pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
-pass `-PcompuktersDependencyMode=release`.
-
-Only pushed version tags publish this addon. Its release contains the production JAR, named development JAR,
-Guest API bundle and SHA256 inventory. Ordinary commits produce no GitHub Releases.
+Run `./gradlew :propulsion:build` from the [repository root](../README.md). Use `-Paddon=propulsion` to configure just this addon.
 
 Standalone `runGameTestServer` verifies Propulsion devices and Guest records. The snapshot-to-nozzle latency
 probes additionally require the Compukters Sable addon (not only upstream Sable), and register when it is loaded,

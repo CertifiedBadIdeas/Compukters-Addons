@@ -30,13 +30,12 @@ plugins {
     id("ru.lazyhat.compukters.addon")
 }
 
+apply(from = rootProject.file("gradle/addon.gradle.kts"))
 group = "ru.lazyhat.compukters"
-val compuktersSdk = Properties().apply {
-    File(gradle.extra["compuktersSdkDirectory"].toString()).resolve("sdk.properties").inputStream().use(::load)
-}
+val compuktersSdk = gradle.extra["addonMetadata"] as Properties
 val addonSdkVersion = compuktersSdk.getProperty("sdkVersion")
 base { archivesName.set("compukters-sable-1.21.1-neoforge") }
-apply(from = "gradle/addon-versioning.gradle.kts")
+apply(from = rootProject.file("gradle/addon-versioning.gradle.kts"))
 
 kotlin {
     jvmToolchain(21)
@@ -56,12 +55,11 @@ repositories {
     maven("https://maven.parchmentmc.org/")
     maven("https://api.modrinth.com/maven")
 }
-apply(from = "gradle/sable-libraries.gradle.kts")
+apply(from = rootProject.file("gradle/sable-libraries.gradle.kts"))
 val sableCompanion = files(configurations.named("sableCompanion"))
 val sableLibraries = files(configurations.named("sableNestedMods"))
 val veilLibraries = files(configurations.named("sableRuntimeLibraries"))
 
-apply(from = "gradle/workspace-sdk.gradle.kts")
 compuktersAddon { register("sable") }
 
 val gameTest by sourceSets.creating
@@ -83,12 +81,12 @@ val developmentMod = if (gradle.extra["compuktersWorkspaceMode"] == true) {
 }
 
 dependencies {
-    minecraft("net.minecraft:minecraft:1.21.1")
+    minecraft(libs.minecraft)
     mappings(loom.layered {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
     })
-    neoForge("net.neoforged:neoforge:21.1.268")
+    neoForge(libs.neoforge)
     modImplementation("maven.modrinth:sable:vmXpTRHT")
     compileOnly(sableCompanion)
     // Loom dev runs do not discover Sable's Jar-in-Jar runtime dependencies automatically.

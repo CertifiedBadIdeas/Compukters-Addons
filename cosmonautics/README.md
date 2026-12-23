@@ -8,18 +8,11 @@ It does not yet control Cosmonautics engines or provide a launch autopilot.
 
 ## Development
 
-Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
-the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
-`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
-
-Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
-root first. The nested build selects that workspace automatically. For a different workspace,
-pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
-pass `-PcompuktersDependencyMode=release`.
+Run `./gradlew :cosmonautics:build` from the [repository root](../README.md). Use `-Paddon=cosmonautics` to configure just this addon.
 
 ```sh
-./gradlew-sandbox-dev-parallel-summary check developmentModJar
-./gradlew-sandbox-dev-parallel runClient
+./gradlew -Paddon=cosmonautics check developmentModJar
+./gradlew -Paddon=cosmonautics runClient
 ```
 
 The standalone development runtime pins Cosmonautics 26.12.310 (`ra9FEsE4`), Create 6.0.10, Sable 2.0.7 and the
@@ -116,7 +109,7 @@ network members through destination loading and source plot removal. Retained ha
 and exclusive process owner after restoration; a replacement or missing device stays stale. Computer checkpoint
 publication remains asynchronous and physics continues. Pending world calls may report interruption rather than replaying.
 
-`./gradlew-sandbox-dev-parallel-summary -p addons/cosmonautics runTransferTestServer` from the workspace runs the real
+`./gradlew :cosmonautics:runTransferTestServer` from the workspace runs the real
 warp on an isolated dedicated server, including Deep Space. A vanilla GameTest server omits that dimension.
 The fixture forces a destination chunk so an empty dimension keeps ticking while Guest compilation runs. The harness
 uses a disposable world under the addon build directory, checks a retained Guest display handle after plot translation,

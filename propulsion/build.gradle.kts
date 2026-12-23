@@ -30,13 +30,12 @@ plugins {
     id("ru.lazyhat.compukters.addon")
 }
 
+apply(from = rootProject.file("gradle/addon.gradle.kts"))
 group = "ru.lazyhat.compukters"
-val compuktersSdk = Properties().apply {
-    File(gradle.extra["compuktersSdkDirectory"].toString()).resolve("sdk.properties").inputStream().use(::load)
-}
+val compuktersSdk = gradle.extra["addonMetadata"] as Properties
 val addonSdkVersion = compuktersSdk.getProperty("sdkVersion")
 base { archivesName.set("compukters-propulsion-1.21.1-neoforge") }
-apply(from = "gradle/addon-versioning.gradle.kts")
+apply(from = rootProject.file("gradle/addon-versioning.gradle.kts"))
 
 kotlin {
     jvmToolchain(21)
@@ -59,7 +58,7 @@ repositories {
     maven("https://maven.ithundxr.dev/snapshots")
     maven("https://raw.githubusercontent.com/Fuzss/modresources/main/maven")
 }
-apply(from = "gradle/sable-libraries.gradle.kts")
+apply(from = rootProject.file("gradle/sable-libraries.gradle.kts"))
 // Propulsion 2.1 also uses Simulated classes directly, despite omitting it from required metadata.
 apply(from = "gradle/aeronautics-libraries.gradle.kts")
 val aeronauticsLibraries = files(configurations.named("aeronauticsNestedMods"))
@@ -67,7 +66,6 @@ val sableCompanion = files(configurations.named("sableCompanion"))
 val sableLibraries = files(configurations.named("sableNestedMods"))
 val veilLibraries = files(configurations.named("sableRuntimeLibraries"))
 
-apply(from = "gradle/workspace-sdk.gradle.kts")
 compuktersAddon { register("propulsion") }
 
 val gameTest by sourceSets.creating
@@ -89,12 +87,12 @@ val developmentMod = if (gradle.extra["compuktersWorkspaceMode"] == true) {
 }
 
 dependencies {
-    minecraft("net.minecraft:minecraft:1.21.1")
+    minecraft(libs.minecraft)
     mappings(loom.layered {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
     })
-    neoForge("net.neoforged:neoforge:21.1.268")
+    neoForge(libs.neoforge)
     modImplementation("maven.modrinth:sable:vmXpTRHT")
     modImplementation("maven.modrinth:create-propulsion-simulated:wejNGLcX") { isTransitive = false }
     modImplementation("com.simibubi.create:create-1.21.1:6.0.10-280:slim") { isTransitive = false }
