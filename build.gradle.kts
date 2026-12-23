@@ -80,8 +80,8 @@ gameTest.compileClasspath += sourceSets.main.get().compileClasspath + sourceSets
 gameTest.runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
 
 
-val developmentMod = if (providers.gradleProperty("compuktersDependencyMode").get() == "workspace") {
-    files(rootProject.file(providers.gradleProperty("compuktersWorkspace").get()).resolve(
+val developmentMod = if (gradle.extra["compuktersWorkspaceMode"] == true) {
+    files(rootProject.file(gradle.extra["compuktersCheckout"].toString()).resolve(
         "modules/minecraft/v1_21_1/v1_21_1-neoforge/build/devlibs/compukters-development-mod.jar",
     )).builtBy(gradle.includedBuild("Compukters").task(":v1_21_1-neoforge:developmentModJar"))
 } else {
