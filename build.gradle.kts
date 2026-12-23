@@ -55,8 +55,8 @@ configurations.named("compuktersAddonPlatform") {
 dependencies {
     minecraft("net.minecraft:minecraft:1.21.1")
     mappings(loom.officialMojangMappings())
-    neoForge("net.neoforged:neoforge:21.1.252")
-    modCompileOnly("maven.modrinth:sable:fg9dTRz9") { isTransitive = false }
+    neoForge("net.neoforged:neoforge:21.1.268")
+    modCompileOnly("maven.modrinth:sable:vmXpTRHT") { isTransitive = false }
     compileOnly(files(configurations.named("sableCompanion")))
     compileOnly("ru.lazyhat.compukters:compukters-addon-api:$sdkVersion")
     compileOnly("ru.lazyhat.compukters:compukters-addon-neoforge-1.21.1:$sdkVersion")

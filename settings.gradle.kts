@@ -42,7 +42,7 @@ settings.pluginManagement.apply {
     }
     plugins {
         id("org.jetbrains.kotlin.jvm") version "2.4.10"
-        id("dev.architectury.loom") version "1.17.491"
+        id("dev.architectury.loom") version "1.17.495"
         id("ru.lazyhat.compukters.addon") version metadata.getProperty("sdkVersion")
     }
 }

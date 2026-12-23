@@ -5,7 +5,7 @@ observations, bounded engines-off forecasts and native ship-transfer lifecycle A
 The Guest program owns guidance and engine commands; this addon provides no autopilot.
 
 The mod ID is `compukters_orbitalis`; the existing Orbitalis Guest API remains version 1.2.
-Required mods: Compukters, Orbitalis and Sable 2.0.6. Propulsion is needed only by Guest programs
+Required mods: Compukters, Orbitalis and Sable 2.0.7. Propulsion is needed only by Guest programs
 that use its separate thruster API. This repository does not depend on a consumer or development stand.
 
 ## Source development
