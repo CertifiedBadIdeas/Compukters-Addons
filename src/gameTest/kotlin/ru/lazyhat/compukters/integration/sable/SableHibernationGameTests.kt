@@ -36,7 +36,6 @@ import net.minecraft.gametest.framework.GameTestRunner
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.Rotation
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate
-import ru.lazyhat.compukters.core.device.computer.ProgramComputerState
 import ru.lazyhat.compukters.impl.registry.CompuktersRegistry
 import ru.lazyhat.compukters.minecraft.computer.ComputerBlockEntity
 import net.minecraft.util.Unit as MinecraftUnit
@@ -125,13 +124,15 @@ object SableHibernationGameTests {
                 identities.forEachIndexed { index, identity ->
                     val moved = level.getBlockEntity(currentOrigin.east(index * 8)) as? ComputerBlockEntity
                     helper.assertTrue(
-                        moved?.runtimeState == ProgramComputerState.WaitingForInput,
+                        moved?.terminalMachineId != null,
                         "assembled computer $index at ${currentOrigin.east(index * 8)} is ${moved?.runtimeState}: ${moved?.computerId()}",
                     )
                     helper.assertTrue(moved!!.computerId() == identity, "assembly changed ComputerId")
                 }
             }
+        // A running background service can keep the restored VM active while readln waits.
         guests.forEach { guest ->
+            guest.awaitMarker(sequence, "live-ready")
             guest.resume(sequence)
             guest.awaitMarker(sequence, "live-inside")
         }
@@ -153,13 +154,14 @@ object SableHibernationGameTests {
                 identities.forEachIndexed { index, identity ->
                     val restored = level.getBlockEntity(currentOrigin.east(index * 8)) as? ComputerBlockEntity
                     helper.assertTrue(
-                        restored?.runtimeState == ProgramComputerState.WaitingForInput,
+                        restored?.terminalMachineId != null,
                         "loaded computer $index is still restoring",
                     )
                     helper.assertTrue(restored!!.computerId() == identity, "Sable reload changed ComputerId")
                 }
             }
         guests.forEach { guest ->
+            guest.awaitMarker(sequence, "live-inside")
             guest.resume(sequence)
             guest.awaitMarker(sequence, "live-restored")
         }
@@ -183,13 +185,14 @@ object SableHibernationGameTests {
                 identities.forEachIndexed { index, identity ->
                     val returned = level.getBlockEntity(anchor.east(index * 8)) as? ComputerBlockEntity
                     helper.assertTrue(
-                        returned?.runtimeState == ProgramComputerState.WaitingForInput,
+                        returned?.terminalMachineId != null,
                         "returned computer $index is still restoring",
                     )
                     helper.assertTrue(returned!!.computerId() == identity, "return changed ComputerId")
                 }
             }
         guests.forEach { guest ->
+            guest.awaitMarker(sequence, "live-restored")
             guest.resume(sequence)
             guest.awaitMarker(sequence, "live-returned")
         }
