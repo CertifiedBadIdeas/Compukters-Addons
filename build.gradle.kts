@@ -60,7 +60,7 @@ repositories {
     maven("https://raw.githubusercontent.com/Fuzss/modresources/main/maven")
 }
 apply(from = "gradle/sable-libraries.gradle.kts")
-// Propulsion 1.1.5 also uses Simulated classes directly, despite omitting it from required metadata.
+// Propulsion 2.1 also uses Simulated classes directly, despite omitting it from required metadata.
 apply(from = "gradle/aeronautics-libraries.gradle.kts")
 val aeronauticsLibraries = files(configurations.named("aeronauticsNestedMods"))
 val sableCompanion = files(configurations.named("sableCompanion"))
@@ -94,9 +94,9 @@ dependencies {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
     })
-    neoForge("net.neoforged:neoforge:21.1.252")
-    modImplementation("maven.modrinth:sable:fg9dTRz9")
-    modImplementation("maven.modrinth:create-propulsion-simulated:H13U56dc") { isTransitive = false }
+    neoForge("net.neoforged:neoforge:21.1.268")
+    modImplementation("maven.modrinth:sable:vmXpTRHT")
+    modImplementation("maven.modrinth:create-propulsion-simulated:wejNGLcX") { isTransitive = false }
     modImplementation("com.simibubi.create:create-1.21.1:6.0.10-280:slim") { isTransitive = false }
     modImplementation("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1")
     modCompileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6")
@@ -114,9 +114,9 @@ dependencies {
     add(gameTest.implementationConfigurationName, developmentMod)
     listOf(
         "org.jetbrains.kotlin:kotlin-stdlib:2.4.10",
-        "io.github.oshai:kotlin-logging-jvm:8.0.4",
+        "io.github.oshai:kotlin-logging-jvm:8.0.7",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
-        "org.tukaani:xz:1.12",
+        "org.tukaani:xz:1.13",
     ).forEach { forgeRuntimeLibrary(it) { isTransitive = false } }
     testImplementation(kotlin("test"))
 }

@@ -33,7 +33,7 @@ side="BOTH"
 [[dependencies.compukters_propulsion]]
 modId="createpropulsion"
 type="required"
-versionRange="[1.1.5]"
+versionRange="[2.1]"
 ordering="AFTER"
 side="BOTH"
 

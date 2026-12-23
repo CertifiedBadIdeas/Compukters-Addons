@@ -212,7 +212,7 @@ internal object PropulsionGuestIntegration {
                         entity.throttle.toDouble(),
                         entity.effectiveThrottle.toDouble(),
                         entity.thrustConfig + 1,
-                        entity.targetThrustNewtons.toDouble(), // Pinned 1.1.5 returns configured kN despite this method's name.
+                        entity.targetThrustNewtons.toDouble(), // Pinned 2.1 returns configured kN despite this method's name.
                         entity.currentThrust.toDouble() / PropulsionConfig.getThrustUnitsPerKnOrDefault(),
                         entity.startupProgress.toDouble(),
                         entity.isActive,
