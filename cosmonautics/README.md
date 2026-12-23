@@ -1,5 +1,7 @@
 # Compukters: Cosmonautics
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/cosmonautics/)
+
 Independent Minecraft 1.21.1 / NeoForge addon for [Compukters](https://github.com/CertifiedBadIdeas/Compukters)
 and [Create: Cosmonautics](https://modrinth.com/mod/create-cosmonatics/version/ra9FEsE4).
 

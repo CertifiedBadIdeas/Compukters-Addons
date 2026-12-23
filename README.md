@@ -1,5 +1,7 @@
 # Compukters Addons
 
+[Website](https://certifiedbadideas.github.io/Compukters-Website/) · [Downloads](https://certifiedbadideas.github.io/Compukters-Website/#downloads) · [Addon catalog](https://certifiedbadideas.github.io/Compukters-Website/#addons)
+
 Official integrations for Compukters on Minecraft 1.21.1 and NeoForge. Each module builds a separate mod and keeps its release version in its own `gradle.properties`.
 
 ## Build one addon

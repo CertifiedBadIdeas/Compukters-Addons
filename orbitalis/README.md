@@ -1,5 +1,7 @@
 # Compukters: Orbitalis
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/orbitalis/)
+
 Minecraft 1.21.1 / NeoForge addon connecting Compukters Guest programs to Orbitalis celestial
 observations, bounded engines-off forecasts and native ship-transfer lifecycle APIs.
 The Guest program owns guidance and engine commands; this addon provides no autopilot.

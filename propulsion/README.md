@@ -1,5 +1,7 @@
 # Compukters: Propulsion
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/propulsion/)
+
 **4.0 is incompatible with previous versions.** Use Compukters 0.7.0 and Propulsion 2.1,
 rename thrust members from `Kn` to `Pn` and rebuild your programs.
 

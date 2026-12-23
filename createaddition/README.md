@@ -1,5 +1,7 @@
 # Compukters: Crafts & Additions
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/createaddition/)
+
 Independent NeoForge 1.21.1 integration for **Create: Crafts & Additions 1.7.2**. The module depends on the public addon SDK and upstream mods.
 Its initial API version is **1.0** and its bounded base-mod compatibility comes from the staged SDK.
 

@@ -1,5 +1,7 @@
 # Compukters: Create
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/create/)
+
 Independent kinetics, programmable pumps and clutches, Stock Ticker logistics boiler and fluid tank integration for Minecraft 1.21.1.
 
 Installation, upstream versions, Guest Kotlin examples, device lifetime and development commands are maintained in the

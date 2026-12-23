@@ -1,5 +1,7 @@
 # Compukters: Aeronautics
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/aeronautics/)
+
 Control a physical part of a Sable construction from Guest Kotlin using Simulated's existing
 **Swivel Bearing** (`simulated:swivel_bearing`). This is an independent NeoForge addon, with its own
 Guest bundle and typed peripheral; the base Compukters mod does not depend on it.

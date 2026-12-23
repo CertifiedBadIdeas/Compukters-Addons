@@ -1,5 +1,7 @@
 # Compukters: Sable
 
+[Downloads, dependencies and Kotlin example](https://certifiedbadideas.github.io/Compukters-Website/addons/sable/)
+
 Construction pose, velocity and mass properties observation and peripheral networks on Sable constructions for Minecraft 1.21.1.
 
 Installation, upstream versions, Guest Kotlin examples, device lifetime and development commands are maintained in the
