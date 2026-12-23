@@ -182,10 +182,10 @@ internal object PropulsionGuestIntegration {
             y: Double,
         ): AddonCallResult<Unit> = vectorHost.setVector(handle, x, y)
 
-        override fun vectorSetThrustKn(
+        override fun vectorSetThrustPn(
             handle: Int,
             thrust: Double,
-        ): AddonCallResult<Unit> = vectorHost.setThrustKn(handle, thrust)
+        ): AddonCallResult<Unit> = vectorHost.setThrustPn(handle, thrust)
 
         override fun vectorClearThrustOverride(handle: Int): AddonCallResult<Unit> = vectorHost.clearThrustOverride(handle)
 

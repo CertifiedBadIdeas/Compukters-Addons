@@ -185,7 +185,7 @@ object PropulsionHibernationGameTests {
                 val engine = CreativeVectorThruster.named("vector")
                 engine.setThrottle(0.25)
                 engine.setVector(-0.5, 0.5)
-                engine.setThrustKn(3.0)
+                engine.setThrustPn(3.0)
                 println("contender-owned")
                 readln()
             }
@@ -202,7 +202,7 @@ object PropulsionHibernationGameTests {
                 val retainedTarget = 123.0
                 vector.setThrottle(0.625)
                 vector.setVector(0.125, -0.25)
-                vector.setThrustKn(5.0)
+                vector.setThrustPn(5.0)
                 ordinary.setThrottle(0.375)
                 ordinary.setThrustPercent(40)
                 println("hibernation-ready")

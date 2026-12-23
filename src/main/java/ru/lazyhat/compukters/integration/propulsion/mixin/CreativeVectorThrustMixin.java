@@ -38,7 +38,7 @@ public abstract class CreativeVectorThrustMixin implements CreativeVectorThrustA
     public float compukters$peripheralThrustOutput() { return peripheralThrustOutput; }
     @Override
     @Invoker("getBaseThrust")
-    public abstract double compukters$baseThrustKn();
+    public abstract double compukters$baseThrustPn();
 
     @Inject(method = "write", at = @At("TAIL"))
     private void compukters$writeUnownedThrust(CompoundTag tag, HolderLookup.Provider registries,

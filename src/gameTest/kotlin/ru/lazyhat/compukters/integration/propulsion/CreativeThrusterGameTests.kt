@@ -248,7 +248,7 @@ object CreativeThrusterGameTests {
             check(snapshot.throttle == 0.375)
             check(listOf(snapshot)[0] == snapshot)
             check(snapshot.thrustPercent == 50)
-            check(snapshot.configuredThrustKn > 0.0)
+            check(snapshot.configuredThrustPn > 0.0)
             check(snapshot.width == 1)
             println("owner-acquired")
             readln()

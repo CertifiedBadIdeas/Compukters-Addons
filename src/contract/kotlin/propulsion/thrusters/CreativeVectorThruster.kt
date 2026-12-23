@@ -28,10 +28,10 @@ value class CreativeVectorThrusterState(
     val gameTick: Long,
     val throttle: Double,
     val effectiveThrottle: Double,
-    val thrustKn: Double,
-    val maxThrustKn: Double,
+    val thrustPn: Double,
+    val maxThrustPn: Double,
     val customThrust: Boolean,
-    val currentThrustKn: Double,
+    val currentThrustPn: Double,
     val targetVectorX: Double,
     val targetVectorY: Double,
     val currentVectorX: Double,
@@ -75,9 +75,9 @@ interface CreativeVectorThruster {
         @DoubleRange(min = -1.0, max = 1.0) y: Double,
     ): Unit
 
-    /** Temporarily overrides creative engine thrust before throttle, bounded by state().maxThrustKn. */
-    @GuestCall(binding = "vectorSetThrustKn")
-    fun setThrustKn(
+    /** Temporarily overrides creative engine thrust before throttle, bounded by state().maxThrustPn. */
+    @GuestCall(binding = "vectorSetThrustPn")
+    fun setThrustPn(
         @Finite @DoubleRange(min = 0.0) thrust: Double,
     ): Unit
 

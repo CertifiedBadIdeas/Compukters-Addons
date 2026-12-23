@@ -19,6 +19,6 @@
 package ru.lazyhat.compukters.integration.propulsion;
 
 public interface CreativeVectorThrustAccess {
-    double compukters$baseThrustKn();
+    double compukters$baseThrustPn();
     float compukters$peripheralThrustOutput();
 }

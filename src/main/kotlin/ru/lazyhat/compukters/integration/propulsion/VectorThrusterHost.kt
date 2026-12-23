@@ -97,8 +97,8 @@ internal class VectorThrusterHost(
                     computer.level.gameTime,
                     entity.throttle.toDouble(),
                     entity.effectiveThrottle.toDouble(),
-                    (entity as CreativeVectorThrustAccess).`compukters$baseThrustKn`(),
-                    maxThrustKn(),
+                    (entity as CreativeVectorThrustAccess).`compukters$baseThrustPn`(),
+                    maxThrustPn(),
                     entity.hasPeripheralThrustOverride(),
                     entity.currentThrust.toDouble() / PropulsionConfig.getThrustUnitsPerPnOrDefault(),
                     entity.targetVectorX.toDouble(),
@@ -131,11 +131,11 @@ internal class VectorThrusterHost(
         return mutate(handle) { (it as VectorThrusterControl).`compukters$setVector`(x.toFloat(), y.toFloat()) }
     }
 
-    fun setThrustKn(
+    fun setThrustPn(
         handle: Int,
         thrust: Double,
     ): AddonCallResult<Unit> {
-        if (!thrust.isFinite() || thrust !in 0.0..maxThrustKn()) return invalid("Thrust must be finite and within the configured pN limit")
+        if (!thrust.isFinite() || thrust !in 0.0..maxThrustPn()) return invalid("Thrust must be finite and within the configured pN limit")
         val output = thrust * PropulsionConfig.getThrustUnitsPerPnOrDefault()
         if (!output.isFinite() || output > Float.MAX_VALUE) return invalid("Thrust exceeds upstream Float precision")
         return mutate(handle) { it.setThrustOutput(output.toFloat()) }
@@ -189,7 +189,7 @@ internal class VectorThrusterHost(
             require(entity.computerBehaviour?.hasAttachedComputer() != true) { "Vector thruster controlled by ComputerCraft" }
             require(
                 command.thrustOutput == null ||
-                    command.thrustOutput <= (maxThrustKn() * PropulsionConfig.getThrustUnitsPerPnOrDefault()).toFloat(),
+                    command.thrustOutput <= (maxThrustPn() * PropulsionConfig.getThrustUnitsPerPnOrDefault()).toFloat(),
             ) {
                 "Restored thrust exceeds configured limit"
             }
@@ -293,7 +293,7 @@ internal class VectorThrusterHost(
             return entity.takeUnless { it.isRemoved }
         }
 
-        private fun maxThrustKn(): Double = PropulsionConfig.CREATIVE_VECTOR_THRUSTER_MAX_THRUST.get()
+        private fun maxThrustPn(): Double = PropulsionConfig.CREATIVE_VECTOR_THRUSTER_MAX_THRUST.get()
 
         private fun restoreRedstone(entity: CreativeVectorThrusterBlockEntity) {
             (entity as VectorThrusterControl).`compukters$clearVector`()

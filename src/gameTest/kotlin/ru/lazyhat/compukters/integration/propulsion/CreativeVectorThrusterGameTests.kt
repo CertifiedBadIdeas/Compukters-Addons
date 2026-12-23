@@ -102,7 +102,7 @@ object CreativeVectorThrusterGameTests {
             import propulsion.thrusters.CreativeVectorThruster
             fun main() {
                 val engine = CreativeVectorThruster.named("t1")
-                engine.setThrustKn(5.0)
+                engine.setThrustPn(5.0)
                 engine.setThrottle(0.0)
                 println("top-level=" + Redstone.top.get())
                 readln()
@@ -536,10 +536,10 @@ object CreativeVectorThrusterGameTests {
                 check(mount.offsetX == 3 && mount.offsetY == 0 && mount.offsetZ == index - 1)
             }
             all.forEach {
-                it.setThrustKn(100.0)
+                it.setThrustPn(100.0)
                 it.setThrottle(0.25)
             }
-            for (engine in all) check(engine.state().thrustKn == 100.0)
+            for (engine in all) check(engine.state().thrustPn == 100.0)
             println("vector-list-owned")
             readln()
             println("vector-list-finished")
@@ -555,10 +555,10 @@ object CreativeVectorThrusterGameTests {
             try { e.setThrottle(1.1) } catch (failure: IllegalArgumentException) { bad = true }
             check(bad)
             bad = false
-            try { e.setThrustKn(-1.0) } catch (failure: IllegalArgumentException) { bad = true }
+            try { e.setThrustPn(-1.0) } catch (failure: IllegalArgumentException) { bad = true }
             check(bad)
             bad = false
-            try { e.setThrustKn(e.state().maxThrustKn + 1.0) } catch (failure: IllegalStateException) { bad = true }
+            try { e.setThrustPn(e.state().maxThrustPn + 1.0) } catch (failure: IllegalStateException) { bad = true }
             check(bad)
             var invalid = false
             try { e.setVector(0.0 / 0.0, 0.0) } catch (e: IllegalArgumentException) { invalid = true }
@@ -570,7 +570,7 @@ object CreativeVectorThrusterGameTests {
             check(e == CreativeVectorThruster.named("engine"))
             check(CreativeVectorThruster.first() == e)
             check(CreativeVectorThruster.filter { it.state().throttle >= 0.0 }.size == 1)
-            e.setThrustKn(123.0)
+            e.setThrustPn(123.0)
             e.setVector(0.1, -0.1)
             val first = e.state()
             check(first.targetVectorX > 0.0999 && first.targetVectorX < 0.1001)
@@ -578,9 +578,9 @@ object CreativeVectorThrusterGameTests {
             e.setVector(0.013, -0.007)
             e.setThrottle(0.375)
             val s = e.state()
-            check(s.customThrust && s.thrustKn == 123.0 && s.throttle == 0.375)
+            check(s.customThrust && s.thrustPn == 123.0 && s.throttle == 0.375)
             val boxed: Any = s
-            check(boxed is propulsion.thrusters.CreativeVectorThrusterState && boxed.thrustKn == s.thrustKn)
+            check(boxed is propulsion.thrusters.CreativeVectorThrusterState && boxed.thrustPn == s.thrustPn)
             check(listOf(s)[0] == s)
             check(s.targetVectorX > 0.0129 && s.targetVectorX < 0.0131)
             check(s.targetVectorY > -0.0071 && s.targetVectorY < -0.0069)
@@ -594,17 +594,17 @@ object CreativeVectorThrusterGameTests {
             val a = CreativeVectorThruster.named("engine")
             a.setThrottle(0.5)
             a.setVector(1.0, 1.0)
-            a.setThrustKn(100.0)
+            a.setThrustPn(100.0)
             a.clearThrustOverride()
             check(!a.state().customThrust)
-            a.setThrustKn(90.0)
+            a.setThrustPn(90.0)
             a.close()
             println("vector-close")
             readln()
             val last = CreativeVectorThruster.named("engine")
             last.setThrottle(0.00001)
             last.setVector(-1.0, -1.0)
-            last.setThrustKn(50.0)
+            last.setThrustPn(50.0)
             println("vector-reacquired")
             readln()
         }
@@ -622,7 +622,7 @@ object CreativeVectorThrusterGameTests {
             val engine = CreativeVectorThruster.named("engine")
             engine.setThrottle(0.25)
             engine.setVector(0.2, -0.2)
-            engine.setThrustKn(70.0)
+            engine.setThrustPn(70.0)
             println("vector-contender")
             readln()
             println("vector-finished")
@@ -636,7 +636,7 @@ object CreativeVectorThrusterGameTests {
             val engine = CreativeVectorThruster.named("engine")
             engine.setThrottle(0.5)
             engine.setVector(0.6, -0.4)
-            engine.setThrustKn(120.0)
+            engine.setThrustPn(120.0)
             println("vector-assembly-owned")
             readln()
             var stale = false

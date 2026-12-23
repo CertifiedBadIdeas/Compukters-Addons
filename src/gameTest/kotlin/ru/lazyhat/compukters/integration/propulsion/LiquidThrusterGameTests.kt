@@ -114,7 +114,7 @@ object LiquidThrusterGameTests {
             check(mount.forceY == 1)
             val state = engine.state()
             check(state.fuelAmountMb == 1000 && state.fuelCapacityMb >= 1000 && state.usableFuel)
-            check(state.nominalThrustKn > 0.0 && state.gameTick >= 0L)
+            check(state.nominalThrustPn > 0.0 && state.gameTick >= 0L)
             var invalid = false
             try { engine.setThrottle(0.0 / 0.0) } catch (e: IllegalArgumentException) { invalid = true }
             check(invalid)
