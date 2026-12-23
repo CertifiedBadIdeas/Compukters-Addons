@@ -8,8 +8,14 @@ It does not yet control Cosmonautics engines or provide a launch autopilot.
 
 ## Development
 
-Run Gradle on JDK 25 with a Java 21 toolchain available. In a Compukters workspace, initialize the submodules and run
-`./gradlew-sandbox-dev-parallel-summary stageAddonDevelopmentDependencies` at the workspace root first. Then run here:
+Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
+the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
+`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
+
+Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
+root first. The nested build selects that workspace automatically. For a different workspace,
+pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
+pass `-PcompuktersDependencyMode=release`.
 
 ```sh
 ./gradlew-sandbox-dev-parallel-summary check developmentModJar
@@ -23,9 +29,6 @@ The shared `addons/dev` client/server stand also composes this addon with the ot
 Cosmonautics requires its Deep Space dimension on server ticks. Vanilla GameTest servers create only their test world,
 so the shared GameTest composition excludes Cosmonautics and this addon. No GameTest archive is provided yet;
 future world integration tests must use a server with the required dimensions.
-
-For a checkout outside the workspace, select `-PcompuktersDependencyMode=release` with a published SDK version through
-`-PcompuktersRelease=<version>` or an extracted SDK through `-PcompuktersSdkDirectory=<path>`.
 
 ## Packaging
 
