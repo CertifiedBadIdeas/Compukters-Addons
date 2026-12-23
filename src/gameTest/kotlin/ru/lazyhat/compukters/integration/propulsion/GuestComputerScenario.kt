@@ -32,7 +32,6 @@ import ru.lazyhat.compukters.lang.runtime.vm.TerminalState
 import ru.lazyhat.compukters.minecraft.computer.ComputerBlockEntity
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.locks.LockSupport
 
 /** Uses the public computer input boundary, actual Guest editor, compiler worker and addon-enabled VM. */
 internal class GuestComputerScenario(
@@ -173,19 +172,18 @@ internal class GuestComputerScenario(
             if (compiling) {
                 helper.assertTrue(System.nanoTime() <= deadlineNanos, "Guest compilation exceeded 60 seconds; $lastObservation")
             }
-            // Boot and compilation run off-thread. The expected prompt can only be ready
-            // when the Guest is waiting for input, after the bootstrap mailbox is available.
-            val runtime = computer.runtimeState
-            if (runtime != ProgramComputerState.WaitingForInput) LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1))
-            helper.assertTrue(runtime == ProgramComputerState.WaitingForInput, "expected $expected; state=$runtime; $lastObservation")
+            helper.assertTrue(computer.runtimeState !is ProgramComputerState.PoweredOff, "Computer is still booting")
             if (snapshot == null) snapshot = computer.terminalFullStateAsync()
             helper.assertTrue(snapshot!!.isDone, "terminal snapshot is pending; expected $expected; $lastObservation")
             val state = snapshot!!.join()
             snapshot = null
             val text = terminalText(state)
+            // A background service can keep the VM running while the foreground shell accepts input.
+            val needsPrompt = expected == ">\n" || expected.startsWith("compiled:")
+            val atPrompt = state != null && state.cursor.x == 2 && text.lineSequence().elementAtOrNull(state.cursor.y) == ">"
             lastObservation = "state=${computer.runtimeState}; terminal=$text"
             helper.assertTrue(
-                computer.runtimeState == ProgramComputerState.WaitingForInput &&
+                (!needsPrompt || atPrompt) &&
                     (if (linePrefix) text.lineSequence().any { it.startsWith(expected) } else text.contains(expected)),
                 "expected $expected; state=${computer.runtimeState}; terminal=$text",
             )
