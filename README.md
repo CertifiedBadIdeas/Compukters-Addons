@@ -11,17 +11,14 @@ Create/Sable/Propulsion and Aeronautics development, use the
 [all-addon stand](https://certifiedbadideas.github.io/Compukters/DEV-STAND/).
 ## Build dependencies
 
-Local co-development explicitly uses `compuktersDependencyMode=workspace`. In the pinned main workspace,
-run `./gradlew stageAddonDevelopmentDependencies` in Compukters first, then build this addon with `./gradlew build`.
-For a separate checkout, pass `-PcompuktersWorkspace=/path/to/Compukters`.
+Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
+the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
+`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
 
-To build without the main sources, use `./gradlew build -PcompuktersDependencyMode=release`.
-Addon 2.0 requires the Compukters 0.6.0 SDK; use workspace mode until that base release is published.
-This downloads the exact public GitHub SDK selected by `compuktersRelease`, verifies its SHA256 and uses
-its local file repository. No GitHub token or external Compukters Maven service is needed.
-An unpacked SDK can be supplied with `-PcompuktersDependencyMode=release -PcompuktersSdkDirectory=/path/to/sdk`.
-The downloadable SDK is available starting with Compukters 0.5.1.
-There is no automatic fallback between source and released dependencies.
+Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
+root first. The nested build selects that workspace automatically. For a different workspace,
+pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
+pass `-PcompuktersDependencyMode=release`.
 
 Only pushed version tags publish this addon. Its release contains the production JAR, named development JAR,
 Guest API bundle and SHA256 inventory. Ordinary commits produce no GitHub Releases.
