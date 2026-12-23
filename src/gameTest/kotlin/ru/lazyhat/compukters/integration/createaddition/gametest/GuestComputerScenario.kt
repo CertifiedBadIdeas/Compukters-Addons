@@ -10,7 +10,6 @@ import com.mojang.logging.LogUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.gametest.framework.GameTestSequence
-import ru.lazyhat.compukters.core.device.computer.ProgramComputerState
 import ru.lazyhat.compukters.lang.runtime.fs.VmFileChunk
 import ru.lazyhat.compukters.lang.runtime.fs.VmVirtualPath
 import ru.lazyhat.compukters.lang.runtime.vm.TerminalKey
@@ -132,9 +131,12 @@ internal class GuestComputerScenario(
             val state = snapshot!!.join()
             snapshot = null
             val text = terminalText(state)
+            // A background service can keep the VM running while the foreground shell accepts input.
+            val needsPrompt = expected == ">\n" || expected.startsWith("compiled:")
+            val atPrompt = state != null && state.cursor.x == 2 && text.lineSequence().elementAtOrNull(state.cursor.y) == ">"
             lastObservation = "state=${computer.runtimeState}; terminal=$text"
             helper.assertTrue(
-                computer.runtimeState == ProgramComputerState.WaitingForInput && text.contains(expected),
+                (!needsPrompt || atPrompt) && text.contains(expected),
                 "expected $expected; state=${computer.runtimeState}; terminal=$text",
             )
         }
