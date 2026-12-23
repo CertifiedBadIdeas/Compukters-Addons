@@ -23,6 +23,8 @@ import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.gametest.framework.GameTestSequence
 import ru.lazyhat.compukters.core.device.computer.ProgramComputerState
+import ru.lazyhat.compukters.core.device.runtime.actor.ProgramRuntimeActorRequestException
+import ru.lazyhat.compukters.core.device.runtime.actor.VmActorSubmission
 import ru.lazyhat.compukters.lang.runtime.fs.VmFileChunk
 import ru.lazyhat.compukters.lang.runtime.fs.VmVirtualPath
 import ru.lazyhat.compukters.lang.runtime.vm.TerminalKey
@@ -31,6 +33,7 @@ import ru.lazyhat.compukters.lang.runtime.vm.TerminalModifier
 import ru.lazyhat.compukters.lang.runtime.vm.TerminalState
 import ru.lazyhat.compukters.minecraft.computer.ComputerBlockEntity
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
 import java.util.concurrent.TimeUnit
 
 /** Uses the public computer input boundary, actual Guest editor, compiler worker and addon-enabled VM. */
@@ -175,8 +178,18 @@ internal class GuestComputerScenario(
             helper.assertTrue(computer.runtimeState !is ProgramComputerState.PoweredOff, "Computer is still booting")
             if (snapshot == null) snapshot = computer.terminalFullStateAsync()
             helper.assertTrue(snapshot!!.isDone, "terminal snapshot is pending; expected $expected; $lastObservation")
-            val state = snapshot!!.join()
+            val completed = checkNotNull(snapshot)
             snapshot = null
+            val state =
+                try {
+                    completed.join()
+                } catch (failure: CompletionException) {
+                    val cause = failure.cause
+                    if (cause is ProgramRuntimeActorRequestException && cause.submission == VmActorSubmission.MAILBOX_FULL) {
+                        helper.fail("Terminal observation was refused; retrying on the next test tick")
+                    }
+                    throw failure
+                }
             val text = terminalText(state)
             // A background service can keep the VM running while the foreground shell accepts input.
             val needsPrompt = expected == ">\n" || expected.startsWith("compiled:")
