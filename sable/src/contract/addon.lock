@@ -1,0 +1,13 @@
+lock 2
+record kotlin.math.Matrix3d kotlin.math.Matrix3d{m00:F64,m01:F64,m02:F64,m10:F64,m11:F64,m12:F64,m20:F64,m21:F64,m22:F64}
+record kotlin.math.Quaterniond kotlin.math.Quaterniond{x:F64,y:F64,z:F64,w:F64}
+record kotlin.math.Vector3d kotlin.math.Vector3d{x:F64,y:F64,z:F64}
+record sable.physics.PhysicsInertiaTensor sable.physics.PhysicsInertiaTensor{xx:F64,xy:F64,xz:F64,yx:F64,yy:F64,yz:F64,zx:F64,zy:F64,zz:F64}
+record sable.physics.PhysicsMassProperties sable.physics.PhysicsMassProperties{constructionId:STRING,dimension:STRING,gameTick:I64,mass:F64,centerOfMass:kotlin.math.Vector3d{x:F64,y:F64,z:F64},inertiaTensor:kotlin.math.Matrix3d{m00:F64,m01:F64,m02:F64,m10:F64,m11:F64,m12:F64,m20:F64,m21:F64,m22:F64}}
+record sable.physics.PhysicsRotation sable.physics.PhysicsRotation{x:F64,y:F64,z:F64,w:F64}
+record sable.physics.PhysicsSnapshot sable.physics.PhysicsSnapshot{constructionId:STRING,dimension:STRING,gameTick:I64,paused:BOOL,position:sable.physics.PhysicsVector{x:F64,y:F64,z:F64},orientation:sable.physics.PhysicsRotation{x:F64,y:F64,z:F64,w:F64},scale:sable.physics.PhysicsVector{x:F64,y:F64,z:F64},rotationPoint:sable.physics.PhysicsVector{x:F64,y:F64,z:F64},linearVelocity:sable.physics.PhysicsVector{x:F64,y:F64,z:F64},angularVelocity:sable.physics.PhysicsVector{x:F64,y:F64,z:F64}}
+record sable.physics.PhysicsSnapshotReply sable.physics.PhysicsSnapshotReply{constructionId:STRING,dimension:STRING,gameTick:I64,paused:BOOL,position:kotlin.math.Vector3d{x:F64,y:F64,z:F64},orientation:kotlin.math.Quaterniond{x:F64,y:F64,z:F64,w:F64},scale:kotlin.math.Vector3d{x:F64,y:F64,z:F64},rotationPoint:kotlin.math.Vector3d{x:F64,y:F64,z:F64},linearVelocity:kotlin.math.Vector3d{x:F64,y:F64,z:F64},angularVelocity:kotlin.math.Vector3d{x:F64,y:F64,z:F64}}
+record sable.physics.PhysicsVector sable.physics.PhysicsVector{x:F64,y:F64,z:F64}
+operation sable sable 1 0 tombstone sable.physics.PhysicsBindings.snapshot fun():PhysicsSnapshot
+operation sable sable 1 1 active sable.physics.PhysicsBindings.massProperties fun():PhysicsMassProperties
+operation sable sable 1 2 active sable.physics.PhysicsBindings.snapshot fun():PhysicsSnapshotReply
