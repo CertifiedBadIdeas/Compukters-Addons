@@ -47,9 +47,13 @@ dependencies {
     modImplementation("com.tterrag.registrate:Registrate:MC1.21-1.3.0+67")
     compileOnly("ru.lazyhat.compukters:compukters-addon-api:$sdkVersion")
     compileOnly("ru.lazyhat.compukters:compukters-addon-neoforge-1.21.1:$sdkVersion")
-    val workspace = file(providers.gradleProperty("compuktersWorkspace").get())
-    val development = files(workspace.resolve("modules/minecraft/v1_21_1/v1_21_1-neoforge/build/devlibs/compukters-development-mod.jar"))
-        .builtBy(gradle.includedBuild("Compukters").task(":v1_21_1-neoforge:developmentModJar"))
+    val development = if (gradle.extra["compuktersWorkspaceMode"] == true) {
+        val workspace = file(gradle.extra["compuktersCheckout"].toString())
+        files(workspace.resolve("modules/minecraft/v1_21_1/v1_21_1-neoforge/build/devlibs/compukters-development-mod.jar"))
+            .builtBy(gradle.includedBuild("Compukters").task(":v1_21_1-neoforge:developmentModJar"))
+    } else {
+        "ru.lazyhat.compukters:compukters-neoforge-1.21.1-dev:${sdk.getProperty("modVersion")}"
+    }
     runtimeOnly(development)
     add(gameTest.implementationConfigurationName, development)
     testImplementation("ru.lazyhat.compukters:compukters-addon-api:$sdkVersion")

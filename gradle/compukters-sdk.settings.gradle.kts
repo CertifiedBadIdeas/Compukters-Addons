@@ -43,12 +43,20 @@ fun download(url: String, path: File, maximum: Long) {
     }
 }
 
-val mode = providers.gradleProperty("compuktersDependencyMode").get()
-check(mode in setOf("workspace", "release")) { "Select compuktersDependencyMode=workspace or release" }
-val workspace = if (mode == "workspace") {
-    settings.settingsDir.resolve(providers.gradleProperty("compuktersWorkspace").get()).canonicalFile
-} else null
 val explicitSdk = providers.gradleProperty("compuktersSdkDirectory").orNull?.let { settings.settingsDir.resolve(it).canonicalFile }
+val configuredWorkspace = providers.gradleProperty("compuktersWorkspace").orNull
+val candidate = settings.settingsDir.resolve(configuredWorkspace ?: "../..").canonicalFile
+val nested = settings.settingsDir.parentFile.name == "addons" &&
+    candidate.resolve("build-scripts/src/main/kotlin/addon-sdk-distribution.gradle.kts").isFile
+val mode = providers.gradleProperty("compuktersDependencyMode").orNull ?: when {
+    explicitSdk != null -> "release"
+    configuredWorkspace != null || nested -> "workspace"
+    else -> "release"
+}
+check(mode in setOf("workspace", "release")) { "Select compuktersDependencyMode=workspace or release" }
+val workspace = candidate.takeIf { mode == "workspace" }
+gradle.extra["compuktersWorkspaceMode"] = workspace != null
+if (workspace != null) gradle.extra["compuktersCheckout"] = workspace.absolutePath
 check(workspace == null || explicitSdk == null) { "Select either a workspace or an SDK directory" }
 val sdkDirectory = when {
     workspace != null -> workspace.resolve("build/addon-sdk")

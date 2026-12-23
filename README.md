@@ -16,9 +16,16 @@ An unused host, or one whose battery handles have all been closed, supports an e
 Connected does not interrupt unrelated running programs during unload or ship transfer. Active battery
 sessions remain unsupported: capture rejects them and cold boot retains the native battery's persisted charge.
 
-Build with `./gradlew-sandbox-dev-parallel-summary check`
-and an absolute `-PcompuktersWorkspace` pointing at the prepared Compukters task checkout. Prepare its SDK first with
-`stageAddonDevelopmentDependencies`. The addon also supports the published SDK selection settings.
+## Build dependencies
+
+Run Gradle on JDK 25 with a Java 21 toolchain. In a standalone clone, `./gradlew build` downloads
+the Compukters 0.7.0 SDK and checks its SHA-256. To use an unpacked SDK such as 9.0, pass
+`-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory containing `sdk.properties`.
+
+Inside `Compukters/addons`, run `./gradlew stageAddonDevelopmentDependencies` at the Compukters
+root first. The nested build selects that workspace automatically. For a different workspace,
+pass `-PcompuktersWorkspace=/path/to/Compukters`. To force the published SDK in a nested build,
+pass `-PcompuktersDependencyMode=release`.
 
 ## Native Guest Kotlin
 

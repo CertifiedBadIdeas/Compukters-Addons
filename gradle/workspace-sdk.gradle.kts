@@ -24,8 +24,8 @@ repositories {
         filter { includeGroup("ru.lazyhat.compukters") }
     }
 }
-if (providers.gradleProperty("compuktersDependencyMode").get() == "workspace") {
-    val workspace = rootProject.file(providers.gradleProperty("compuktersWorkspace").get())
+if (gradle.extra["compuktersWorkspaceMode"] == true) {
+    val workspace = rootProject.file(gradle.extra["compuktersCheckout"].toString())
     val mainBuild = gradle.includedBuild("Compukters")
     configurations.named("compuktersAddonTooling") {
         withDependencies {
