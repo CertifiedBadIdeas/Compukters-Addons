@@ -88,8 +88,8 @@ dependencies {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
     })
-    neoForge("net.neoforged:neoforge:21.1.252")
-    modImplementation("maven.modrinth:sable:fg9dTRz9")
+    neoForge("net.neoforged:neoforge:21.1.268")
+    modImplementation("maven.modrinth:sable:vmXpTRHT")
     compileOnly(sableCompanion)
     // Loom dev runs do not discover Sable's Jar-in-Jar runtime dependencies automatically.
     modRuntimeOnly(sableLibraries)
@@ -100,9 +100,9 @@ dependencies {
     add(gameTest.implementationConfigurationName, developmentMod)
     listOf(
         "org.jetbrains.kotlin:kotlin-stdlib:2.4.10",
-        "io.github.oshai:kotlin-logging-jvm:8.0.4",
+        "io.github.oshai:kotlin-logging-jvm:8.0.7",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
-        "org.tukaani:xz:1.12",
+        "org.tukaani:xz:1.13",
     ).forEach { forgeRuntimeLibrary(it) { isTransitive = false } }
     testImplementation(kotlin("test"))
 }
