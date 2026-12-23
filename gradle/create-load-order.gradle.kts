@@ -4,7 +4,7 @@ import com.electronwill.nightconfig.core.file.CommentedFileConfig
 
 buildscript {
     repositories { mavenCentral() }
-    dependencies { classpath("com.electronwill.night-config:toml:3.8.3") }
+    dependencies { classpath("com.electronwill.night-config:toml:3.9.0") }
 }
 
 // These pinned releases declare Create with ordering=NONE. Their constructors can initialize
