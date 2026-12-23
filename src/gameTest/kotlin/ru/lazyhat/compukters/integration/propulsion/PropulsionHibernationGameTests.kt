@@ -42,7 +42,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.neoforged.neoforge.event.server.ServerStoppingEvent
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate
-import ru.lazyhat.compukters.core.device.computer.ProgramComputerState
 import ru.lazyhat.compukters.impl.fs.NeoForgeWorldFileSystemStores
 import ru.lazyhat.compukters.impl.registry.CompuktersRegistry
 import ru.lazyhat.compukters.minecraft.computer.ComputerBlockEntity
@@ -52,7 +51,7 @@ import net.minecraft.util.Unit as MinecraftUnit
 @PrefixGameTestTemplate(false)
 object PropulsionHibernationGameTests {
     @JvmStatic
-    @GameTest(batch = "propulsion_hibernation", template = "bastion/mobs/empty", templateNamespace = "minecraft", timeoutTicks = 200_000)
+    @GameTest(batch = "propulsion_hibernation", template = "bastion/mobs/empty", templateNamespace = "minecraft", timeoutTicks = 20_000)
     fun engineCommandsResumeAcrossCarrierReload(helper: GameTestHelper) = run(helper, false, false)
 
     @JvmStatic
@@ -60,7 +59,7 @@ object PropulsionHibernationGameTests {
         batch = "propulsion_hibernation_replaced",
         template = "bastion/mobs/empty",
         templateNamespace = "minecraft",
-        timeoutTicks = 200_000,
+        timeoutTicks = 20_000,
     )
     fun replacementEngineKeepsSavedHandleStale(helper: GameTestHelper) = run(helper, false, true)
 
@@ -69,7 +68,7 @@ object PropulsionHibernationGameTests {
         batch = "propulsion_hibernation_sable",
         template = "bastion/mobs/empty",
         templateNamespace = "minecraft",
-        timeoutTicks = 200_000,
+        timeoutTicks = 20_000,
     )
     fun constructionReloadResumesEngineCommands(helper: GameTestHelper) = run(helper, true, false)
 
@@ -78,7 +77,7 @@ object PropulsionHibernationGameTests {
         batch = "propulsion_hibernation_conflict",
         template = "bastion/mobs/empty",
         templateNamespace = "minecraft",
-        timeoutTicks = 200_000,
+        timeoutTicks = 20_000,
     )
     fun conflictingWriterRollsBackPartiallyRestoredControl(helper: GameTestHelper) = run(helper, false, false, conflict = true)
 
@@ -87,7 +86,7 @@ object PropulsionHibernationGameTests {
         batch = "propulsion_hibernation_store",
         template = "bastion/mobs/empty",
         templateNamespace = "minecraft",
-        timeoutTicks = 200_000,
+        timeoutTicks = 20_000,
     )
     fun engineCommandsResumeAcrossWorldStoreRestart(helper: GameTestHelper) = run(helper, false, false, stopStore = true)
 
@@ -278,7 +277,7 @@ object PropulsionHibernationGameTests {
         }
         sequence.thenWaitUntil {
             val computer = level.getBlockEntity(origin) as? ComputerBlockEntity
-            helper.assertTrue(computer?.runtimeState == ProgramComputerState.WaitingForInput, "Computer is still restoring")
+            helper.assertTrue(computer?.terminalMachineId != null, "Computer is still restoring")
             helper.assertTrue(computer!!.computerId() == identity, "Reload changed ComputerId")
             val ordinary = level.getBlockEntity(origin.east()) as CreativeThrusterBlockEntity
             val vector = level.getBlockEntity(origin.below()) as CreativeVectorThrusterBlockEntity
@@ -317,6 +316,7 @@ object PropulsionHibernationGameTests {
             }
             requireNotNull(contender).terminate(sequence)
         } else {
+            guest.awaitMarker(sequence, "hibernation-ready")
             guest.resume(sequence)
             guest.awaitMarker(sequence, "hibernation-continued")
             guest.terminate(sequence)
