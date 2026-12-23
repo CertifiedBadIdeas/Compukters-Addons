@@ -1,5 +1,4 @@
 """Validate a module tag and stage its GitHub assets without network access."""
-import argparse
 import hashlib
 import re
 import shutil
@@ -60,14 +59,4 @@ def stage(tag, output, root=ROOT):
         hashes.append(f"{hashlib.sha256(target.read_bytes()).hexdigest()}  {name}\n")
     (output / "checksums.sha256").write_text("".join(hashes))
     (output / "notes.md").write_text(notes + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tag")
-    parser.add_argument("--stage", type=Path)
-    args = parser.parse_args()
-    if args.stage:
-        stage(args.tag, args.stage)
-    else:
-        print(select(args.tag)[0])
+    return production, development, bundle

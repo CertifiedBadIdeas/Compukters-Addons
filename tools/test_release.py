@@ -58,3 +58,29 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual((self.output / "notes.md").read_text(), "Create changes\n")
         self.assertEqual(len((self.output / "checksums.sha256").read_text().splitlines()), 3)
         self.assertEqual((self.output / "compukters-create.cagb").read_bytes(), self.bundle.read_bytes())
+
+
+class CollectionTest(unittest.TestCase):
+    def test_calendar_and_delta(self):
+        from collection import key, plan
+        a = dict(id="create", version="3.9", sourceHash="a")
+        b = dict(id="sable", version="2.1", sourceHash="b")
+        first = plan([], [a, b], (2026, 12))
+        self.assertEqual(first["tag"], "v2026.12.1")
+        later = dict(tag="v2026.12.10", addons=[dict(a, version="3.10")])
+        history = [later, first]
+        modules = [dict(a, version="3.10"), dict(b, version="2.2")]
+        result = plan(history, modules, (2026, 12))
+        self.assertEqual(result["tag"], "v2026.12.11")
+        self.assertEqual(result["addons"], modules[1:])
+        self.assertEqual(plan(history, modules, (2027, 1))["tag"], "v2027.01.1")
+        self.assertFalse(plan([first], [a, b], (2026, 12))["addons"])
+        for bad in ("v2026.1.1", "v2026.01.0", "v2026.13.1", "v2026.11.01"):
+            with self.assertRaises(ValueError):
+                key(bad)
+        with self.assertRaises(ValueError):
+            plan(history, [a], (2026, 12))
+        with self.assertRaises(ValueError):
+            plan([first], [dict(a, sourceHash="c")], (2026, 12))
+        with self.assertRaises(ValueError):
+            plan([first], modules, (2026, 12), first["tag"])

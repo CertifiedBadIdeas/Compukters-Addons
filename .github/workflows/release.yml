@@ -1,11 +1,11 @@
-name: Release one addon
+name: Release addon collection
 on:
   push:
-    tags: ['*/v*']
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Dry run only, e.g. create/v3.2'
+        description: 'Dry run only, e.g. v2026.12.1'
         required: true
         type: string
 
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: addon-release-${{ github.ref }}
+  group: addon-release
   cancel-in-progress: false
 
 jobs:
@@ -29,12 +29,14 @@ jobs:
           persist-credentials: false
       - name: Validate addon version and release notes
         id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B -m unittest discover -s tools
-          module=$(python3 tools/release.py "$TAG")
+          module=$(./release --tag "$TAG" --plan build/plan.json)
           echo "module=$module" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        if: steps.select.outputs.module == 'orbitalis'
+        if: contains(steps.select.outputs.module, 'orbitalis')
         with:
           repository: CertifiedBadIdeas/Orbitalis
           ref: c7728aaee80c0fd8ea0ce92ea178758852962055
@@ -50,12 +52,12 @@ jobs:
         env:
           MODULE: ${{ steps.select.outputs.module }}
         run: |
-          args=("-Paddon=$MODULE" -PcompuktersDependencyMode=release)
-          if [[ "$MODULE" == orbitalis ]]; then
+          args=("-PcompuktersAddons=$MODULE" -PcompuktersDependencyMode=release)
+          if [[ ",$MODULE," == *,orbitalis,* ]]; then
             args+=("-PorbitalisCheckout=$PWD/upstream/Orbitalis")
           fi
-          ./gradlew --no-daemon --max-workers=2 "${args[@]}" ":$MODULE:build" ":$MODULE:developmentModJar"
-          python3 tools/release.py "$TAG" --stage build/release
+          ./gradlew --no-daemon --max-workers=2 "${args[@]}" build developmentModJar
+          ./release --stage build/plan.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: addon-${{ github.run_id }}
@@ -85,7 +87,7 @@ jobs:
           if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
             [[ "$draft" == true ]] || { echo "Already published"; exit 0; }
           else
-            gh release create "$TAG" --verify-tag --draft --title "$TAG" --notes-file notes.md
+            gh release create "$TAG" --verify-tag --draft --title "Compukters Addons $TAG" --notes-file notes.md
           fi
-          gh release upload "$TAG" ./*.jar ./*.cagb checksums.sha256 --clobber
-          gh release edit "$TAG" --verify-tag --draft=false --latest=false --notes-file notes.md
+          gh release upload "$TAG" ./*.jar ./*.cagb release.json notes.md checksums.sha256 --clobber
+          gh release edit "$TAG" --verify-tag --draft=false --latest --notes-file notes.md

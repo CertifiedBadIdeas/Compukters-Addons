@@ -45,10 +45,10 @@ The SDK packages each Guest contract as `META-INF/compukters/addons/<module>.cag
 
 The import preserves the original Git commits of all eight addons at Compukters revision `586c90e50`. Earlier releases remain in their original repositories.
 
-## Release one addon
+## Release a collection
 
-Update the module's `addonVersion` and add a nonempty `<module>/releases/<version>.md` with that addon's player-facing changes. For example, `create/v3.2` selects Create 3.2. The tag must match the two-part module version. Do not reuse published tags.
+Run ./release --dry-run from a clean checkout with Python 3.11+ and authenticated GitHub CLI. It reads all published collection manifests. The first collection includes every module. Later collections include only modules with a higher two-part addonVersion and a nonempty releases/<version>.md in their directory. Changes to a module's src, build.gradle.kts or gradle.properties require a version bump. For changes to shared build logic or the upstream Orbitalis pin, bump affected modules explicitly.
 
-Run **Release one addon** manually with this tag as input to build a downloadable preview from the selected ref. Manual runs never publish. A tag push builds only the selected module with the published SDK, validates both JARs against the Guest bundle and publishes a GitHub release. The Orbitalis job checks out its pinned upstream source automatically. Update that revision when changing the supported upstream API.
+Run ./release and type the proposed vYYYY.MM.N to create an annotated local tag. N starts at 1 each UTC month. Push the exact tag separately after reviewing the plan. Manual Actions runs take a proposed tag and only produce a preview. The tag workflow builds selected modules using the published SDK, checks both JARs against the Guest bundle and publishes through a GitHub draft. Rerun a failed workflow to resume a draft.
 
-Rerun the workflow to resume an interrupted draft. Published releases are left intact. The production JAR goes in the mods directory. The named development JAR and standalone Guest bundle are for developers. The SHA-256 inventory covers these three assets.
+Install the production JAR for each desired addon. Named development JARs and standalone Guest bundles are for developers. Each release.json records the source revision, target versions, dependencies, per-module notes and binary checksums. checksums.sha256 also covers the manifest and notes.
