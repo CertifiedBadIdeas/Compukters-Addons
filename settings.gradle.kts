@@ -30,12 +30,17 @@ settings.pluginManagement.apply {
 }
 rootProject.name = "compukters-addons"
 val addons = listOf("create", "createaddition", "connected", "sable", "propulsion", "cosmonautics", "aeronautics", "orbitalis")
-val selected = providers.gradleProperty("addon").orNull
-require(selected == null || selected in addons) { "Unknown addon '$selected'. Choose from $addons" }
-include(*(selected?.let { listOf(it) } ?: addons).toTypedArray())
+val single = providers.gradleProperty("addon").orNull
+val subset = providers.gradleProperty("compuktersAddons").orNull
+require(single == null || subset == null) { "Select either addon or compuktersAddons" }
+val selected = single?.let { listOf(it) } ?: subset?.split(',') ?: addons
+require(selected.all { it in addons } && selected.distinct().size == selected.size) {
+    "Choose unique addon names from $addons"
+}
+include(*selected.toTypedArray())
 
 val checkout = providers.gradleProperty("orbitalisCheckout").orNull
-if (checkout != null && (selected == null || selected == "orbitalis")) {
+if (checkout != null && "orbitalis" in selected) {
     require(!providers.gradleProperty("orbitalisDevJar").isPresent) { "Choose orbitalisCheckout or orbitalisDevJar" }
     val source = file(checkout).canonicalFile
     gradle.extra["orbitalisCheckout"] = source.absolutePath
