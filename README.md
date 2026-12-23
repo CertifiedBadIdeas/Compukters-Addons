@@ -1,5 +1,8 @@
 # Compukters: Propulsion
 
+**4.0 is incompatible with previous versions.** Use Compukters 0.7.0 and Propulsion 2.1,
+rename thrust members from `Kn` to `Pn` and rebuild your programs.
+
 Independent standard Liquid Thruster, Creative Thruster and Creative Vector Thruster control for Minecraft 1.21.1.
 
 Installation, upstream versions, Guest Kotlin examples, device lifetime and development commands are maintained in the
@@ -36,7 +39,7 @@ check competing ownership at peripheral lookup.
 
 Creative, liquid and creative vector engines expose `setThrottleCommand(0.0..1.0)` alongside
 `setThrottle`. Creative engines also expose `setThrustPercentCommand`; creative vector engines expose
-`setVectorCommand`, `setThrustKnCommand` and `clearThrustOverrideCommand`. These ordinary members appear
+`setVectorCommand`, `setThrustPnCommand` and `clearThrustOverrideCommand`. These ordinary members appear
 in autocomplete without a special scope and return immutable `Command<Unit>` descriptions. Construction
 validates and snapshots the arguments; it neither sends a request nor claims control. Device availability
 and ownership are checked when the command executes.
