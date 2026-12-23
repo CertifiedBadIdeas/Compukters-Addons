@@ -23,7 +23,7 @@ import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 import ru.lazyhat.compukters.api.contracts.IntRange
 
-/** Immutable state observed on the server; thrust is expressed in kilonewtons. */
+/** Immutable state observed on the server; thrust is expressed in pN. */
 value class CreativeThrusterState(
     val gameTick: Long,
     val throttle: Double,

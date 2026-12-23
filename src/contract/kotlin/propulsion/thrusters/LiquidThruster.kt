@@ -22,7 +22,7 @@ import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 
-/** Native server sample for an independent standard liquid engine. Thrust is in kN, fuel in mB.
+/** Native server sample for an independent standard liquid engine. Thrust is in pN, fuel in mB.
  * Nominal thrust excludes startup/throttle/obstruction; current thrust remains native authority.
  */
 value class LiquidThrusterState(

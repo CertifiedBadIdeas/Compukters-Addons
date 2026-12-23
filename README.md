@@ -61,7 +61,7 @@ the entire group. Sequential setters remain available for immediate individual c
 `propulsion.thrusters.LiquidThruster` supports independent ordinary single-block liquid thrusters.
 Use the normal wired/named peripheral network and `LiquidThruster.named("engine")` or `all()`.
 `mount()` reports the construction, offset from the computer and neutral force axis. `state()`
-reports server tick, native throttle/startup, current and nominal thrust (kN), fuel ID and finite
+reports server tick, native throttle/startup, current and nominal thrust (pN), fuel ID and finite
 stock/capacity (mB). Nominal thrust excludes startup, throttle and obstruction; current native thrust
 is authoritative. No observation advances the engine or consumes fuel.
 

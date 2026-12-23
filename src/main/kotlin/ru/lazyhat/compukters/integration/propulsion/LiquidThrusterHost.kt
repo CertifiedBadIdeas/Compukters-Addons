@@ -107,7 +107,7 @@ internal class LiquidThrusterHost(
                     entity.throttle.toDouble(),
                     entity.effectiveThrottle.toDouble(),
                     nominal,
-                    entity.currentThrust.toDouble() / PropulsionConfig.getThrustUnitsPerKnOrDefault(),
+                    entity.currentThrust.toDouble() / PropulsionConfig.getThrustUnitsPerPnOrDefault(),
                     if (fluid.isEmpty) "" else BuiltInRegistries.FLUID.getKey(fluid.fluid).toString(),
                     entity.fuelAmountMb,
                     entity.fuelCapacityMb,

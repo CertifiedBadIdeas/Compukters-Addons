@@ -100,7 +100,7 @@ internal class VectorThrusterHost(
                     (entity as CreativeVectorThrustAccess).`compukters$baseThrustKn`(),
                     maxThrustKn(),
                     entity.hasPeripheralThrustOverride(),
-                    entity.currentThrust.toDouble() / PropulsionConfig.getThrustUnitsPerKnOrDefault(),
+                    entity.currentThrust.toDouble() / PropulsionConfig.getThrustUnitsPerPnOrDefault(),
                     entity.targetVectorX.toDouble(),
                     entity.targetVectorY.toDouble(),
                     entity.currentVectorX.toDouble(),
@@ -135,8 +135,8 @@ internal class VectorThrusterHost(
         handle: Int,
         thrust: Double,
     ): AddonCallResult<Unit> {
-        if (!thrust.isFinite() || thrust !in 0.0..maxThrustKn()) return invalid("Thrust must be finite and within the configured kN limit")
-        val output = thrust * PropulsionConfig.getThrustUnitsPerKnOrDefault()
+        if (!thrust.isFinite() || thrust !in 0.0..maxThrustKn()) return invalid("Thrust must be finite and within the configured pN limit")
+        val output = thrust * PropulsionConfig.getThrustUnitsPerPnOrDefault()
         if (!output.isFinite() || output > Float.MAX_VALUE) return invalid("Thrust exceeds upstream Float precision")
         return mutate(handle) { it.setThrustOutput(output.toFloat()) }
     }
@@ -189,7 +189,7 @@ internal class VectorThrusterHost(
             require(entity.computerBehaviour?.hasAttachedComputer() != true) { "Vector thruster controlled by ComputerCraft" }
             require(
                 command.thrustOutput == null ||
-                    command.thrustOutput <= (maxThrustKn() * PropulsionConfig.getThrustUnitsPerKnOrDefault()).toFloat(),
+                    command.thrustOutput <= (maxThrustKn() * PropulsionConfig.getThrustUnitsPerPnOrDefault()).toFloat(),
             ) {
                 "Restored thrust exceeds configured limit"
             }

@@ -304,7 +304,7 @@ object PropulsionHibernationGameTests {
                         (
                             5.0 *
                                 dev.propulsionteam.propulsionsimulated.PropulsionConfig
-                                    .getThrustUnitsPerKnOrDefault()
+                                    .getThrustUnitsPerPnOrDefault()
                         ).toFloat(),
                     "Restored thrust differs",
                 )

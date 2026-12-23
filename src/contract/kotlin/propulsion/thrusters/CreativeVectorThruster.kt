@@ -23,7 +23,7 @@ import ru.lazyhat.compukters.api.contracts.Finite
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 
-/** Server observation. Thrust is in kN; vector coordinates are local normalized nozzle controls. */
+/** Server observation. Thrust is in pN; vector coordinates are local normalized nozzle controls. */
 value class CreativeVectorThrusterState(
     val gameTick: Long,
     val throttle: Double,
