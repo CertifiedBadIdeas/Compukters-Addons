@@ -1,7 +1,7 @@
 # Compukters: Connected
 
 A standalone optional NeoForge addon for Create: Connected 1.3.4, Minecraft 1.21.1 and the local Compukters SDK.
-It has its own repository, independent Gradle build and Guest bundle;
+It has its own Gradle module and Guest bundle;
 the base mod has no dependency on Connected. This development version exposes native kinetic batteries.
 
 Add `"connected"` to a Guest project's addons. Bind and name the native battery through the configurator.

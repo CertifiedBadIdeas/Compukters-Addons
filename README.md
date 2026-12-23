@@ -43,4 +43,12 @@ The SDK packages each Guest contract as `META-INF/compukters/addons/<module>.cag
 
 ## History
 
-The import preserves the original Git commits of all eight addons at Compukters revision `586c90e50`. Existing release repositories remain in use during migration. This checkout has no publishing workflow.
+The import preserves the original Git commits of all eight addons at Compukters revision `586c90e50`. Earlier releases remain in their original repositories.
+
+## Release one addon
+
+Update the module's `addonVersion` and add a nonempty `<module>/releases/<version>.md` with that addon's player-facing changes. For example, `create/v3.2` selects Create 3.2. The tag must match the two-part module version. Do not reuse published tags.
+
+Run **Release one addon** manually with this tag as input to build a downloadable preview from the selected ref. Manual runs never publish. A tag push builds only the selected module with the published SDK, validates both JARs against the Guest bundle and publishes a GitHub release. The Orbitalis job checks out its pinned upstream source automatically. Update that revision when changing the supported upstream API.
+
+Rerun the workflow to resume an interrupted draft. Published releases are left intact. The production JAR goes in the mods directory. The named development JAR and standalone Guest bundle are for developers. The SHA-256 inventory covers these three assets.
