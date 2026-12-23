@@ -25,32 +25,24 @@ group = "org.cbi.development"
 version = "1.3"
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 kotlin { jvmToolchain(21) }
-val compukters = file(gradle.extra["compuktersCheckout"].toString())
-val orbitalis = file(gradle.extra["orbitalisCheckout"].toString())
 val sdk = File(gradle.extra["compuktersSdkDirectory"].toString())
 val sdkVersion = Properties().apply { sdk.resolve("sdk.properties").inputStream().use(::load) }.getProperty("sdkVersion")
 repositories {
-    maven { url = uri(sdk.resolve("repository")) }
     mavenCentral()
     maven("https://maven.neoforged.net/releases/")
     maven("https://api.modrinth.com/maven")
 }
+apply(from = "gradle/workspace-sdk.gradle.kts")
 apply(from = "gradle/sable-libraries.gradle.kts")
 compuktersAddon { register("orbitalis", "1.3") }
-configurations.named("compuktersAddonTooling") {
-    withDependencies {
-        clear()
-        add(project.dependencies.create(files(compukters.resolve(
-            "modules/common/compiler-k2-engine/build/devlibs/compukters-addon-tooling-development.jar",
-        )).builtBy(gradle.includedBuild("Compukters").task(":compiler-k2-engine:developmentAddonToolingJar"))))
-    }
-}
-configurations.named("compuktersAddonPlatform") {
-    withDependencies {
-        clear()
-        add(project.dependencies.create(files(compukters.resolve("modules/common/guest-platform/build/platform/compukters-platform.cpb"))
-            .builtBy(gradle.includedBuild("Compukters").task(":guest-platform:assemblePlatformBundle"))))
-    }
+val orbitalisDependency = providers.gradleProperty("orbitalisDevJar").orNull?.let { path ->
+    val jar = file(path)
+    require(jar.isFile) { "Missing Orbitalis development JAR: $jar" }
+    files(jar)
+} ?: run {
+    val orbitalis = file(gradle.extra["orbitalisCheckout"].toString())
+    files(orbitalis.resolve("modules/minecraft/v1_21_1/v1_21_1-neoforge/build/devlibs/orbitalis-development-mod.jar"))
+        .builtBy(gradle.includedBuild("Orbitalis").task(":v1_21_1-neoforge:developmentModJar"))
 }
 dependencies {
     minecraft("net.minecraft:minecraft:1.21.1")
@@ -60,8 +52,7 @@ dependencies {
     compileOnly(files(configurations.named("sableCompanion")))
     compileOnly("ru.lazyhat.compukters:compukters-addon-api:$sdkVersion")
     compileOnly("ru.lazyhat.compukters:compukters-addon-neoforge-1.21.1:$sdkVersion")
-    compileOnly(files(orbitalis.resolve("modules/minecraft/v1_21_1/v1_21_1-neoforge/build/devlibs/orbitalis-development-mod.jar"))
-        .builtBy(gradle.includedBuild("Orbitalis").task(":v1_21_1-neoforge:developmentModJar")))
+    compileOnly(orbitalisDependency)
 }
 tasks.register<Jar>("developmentModJar") {
     manifest.attributes["Fabric-Loom-Remap"] = "false"
@@ -72,7 +63,7 @@ tasks.register<Jar>("developmentModJar") {
 
 dependencies {
     testImplementation(kotlin("test"))
-    testImplementation(files(orbitalis.resolve("modules/minecraft/v1_21_1/v1_21_1-neoforge/build/devlibs/orbitalis-development-mod.jar")))
+    testImplementation(orbitalisDependency)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 tasks.test { useJUnitPlatform() }

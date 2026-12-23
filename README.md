@@ -4,9 +4,23 @@ Minecraft 1.21.1 / NeoForge addon connecting Compukters Guest programs to Orbita
 observations, bounded engines-off forecasts and native ship-transfer lifecycle APIs.
 The Guest program owns guidance and engine commands; this addon provides no autopilot.
 
-The mod ID is `compukters_orbitalis`; the existing Orbitalis Guest API remains version 1.2.
+The mod ID is `compukters_orbitalis`; the Orbitalis Guest API version is 1.3.
 Required mods: Compukters, Orbitalis and Sable 2.0.7. Propulsion is needed only by Guest programs
 that use its separate thruster API. This repository does not depend on a consumer or development stand.
+
+## Standalone build
+
+Run Gradle on JDK 25 with a Java 21 toolchain. Supply a named Orbitalis development JAR
+from the 0.2.0 development line, including ship transfer and approach APIs.
+
+```sh
+./gradlew build -PorbitalisDevJar=/path/to/orbitalis-development-mod.jar
+```
+
+This downloads the Compukters 0.7.0 SDK and verifies its SHA-256. To use an unpacked SDK
+such as 9.0, add `-PcompuktersSdkDirectory=/path/to/sdk` pointing to the directory with
+`sdk.properties`. To build the upstream dependency from source, replace the JAR option
+with `-PorbitalisCheckout=/path/to/Orbitalis`.
 
 ## Source development
 
@@ -27,7 +41,7 @@ checkout first, then import this repository into the IDE or build it without add
 ./gradlew check developmentModJar
 ```
 
-`gradle.properties` supplies `compuktersWorkspace=../..` and
+The nested build detects the Compukters checkout. The default upstream path is
 `orbitalisCheckout=../../../Orbitalis`. Override these paths for another layout:
 
 ```sh
