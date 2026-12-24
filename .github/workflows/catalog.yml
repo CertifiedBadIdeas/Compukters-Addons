@@ -1,0 +1,42 @@
+name: Update addon catalog
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: addon-catalog
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate release assets and publish the catalog branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s tools
+          python3 -B tools/catalog.py > addons.json
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            jq -e --arg tag "$GITHUB_REF_NAME" 'any(.addons[]; .tag == $tag)' addons.json >/dev/null
+          fi
+          parent=()
+          if [[ -n "$(git ls-remote origin refs/heads/catalog)" ]]; then
+            git fetch --no-tags --depth=1 origin refs/heads/catalog
+            if git show FETCH_HEAD:addons.json | cmp -s - addons.json; then
+              echo 'Catalog unchanged'
+              exit 0
+            fi
+            parent=(-p FETCH_HEAD)
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(git hash-object -w addons.json)
+          tree=$(printf '100644 blob %s\taddons.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Refresh published addon versions")
+          git push origin "$commit:refs/heads/catalog"

@@ -91,3 +91,9 @@ jobs:
           fi
           gh release upload "$TAG" ./*.jar ./*.cagb release.json notes.md checksums.sha256 --clobber
           gh release edit "$TAG" --verify-tag --draft=false --latest --notes-file notes.md
+
+  catalog:
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/catalog.yml

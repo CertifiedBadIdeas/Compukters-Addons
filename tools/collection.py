@@ -30,7 +30,7 @@ def key(tag):
     return tuple(map(int, match.groups()))
 
 
-def history():
+def collections_with_assets():
     url = f"repos/{REPO}/releases"
     pages = json.loads(run("gh", "api", "--paginate", "--slurp", url + "?per_page=100"))
     for page in pages:
@@ -44,7 +44,12 @@ def history():
                                   f"{url}/assets/{int(asset['id'])}"))
             if data["schema"] != 1 or data["tag"] != tag or not data["addons"]:
                 raise ValueError(f"Inconsistent manifest for {tag}")
-            yield data
+            yield data, row["assets"]
+
+
+def history():
+    for data, _ in collections_with_assets():
+        yield data
 
 
 def plan(rows, modules, month, requested=None):

@@ -54,3 +54,10 @@ Run ./release --dry-run from a clean checkout with Python 3.11+ and authenticate
 Run ./release and type the proposed vYYYY.MM.N to create an annotated local tag. N starts at 1 each UTC month. Push the exact tag separately after reviewing the plan. Manual Actions runs take a proposed tag and only produce a preview. The tag workflow builds selected modules using the published SDK, checks both JARs against the Guest bundle and publishes through a GitHub draft. Rerun a failed workflow to resume a draft.
 
 Install the production JAR for each desired addon. Named development JARs and standalone Guest bundles are for developers. Each release.json records the source revision, target versions, dependencies, per-module notes and binary checksums. checksums.sha256 also covers the manifest and notes.
+
+## Website catalog
+
+After publication, the release workflow calls **Update addon catalog**. It verifies files across all
+published collections and updates only `addons.json` on the separate `catalog` branch. Run this
+workflow manually on main to repair or refresh the feed without creating a tag or a release.
+For a local preview run `python3 -B tools/catalog.py` with an authenticated GitHub CLI.
