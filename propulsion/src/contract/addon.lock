@@ -3,8 +3,12 @@ record propulsion.heat.LiquidBurnerState propulsion.heat.LiquidBurnerState{gameT
 record propulsion.thrusters.CreativeThrusterState propulsion.thrusters.CreativeThrusterState{gameTick:I64,throttle:F64,effectiveThrottle:F64,thrustPercent:I32,configuredThrustPn:F64,currentThrustPn:F64,startupProgress:F64,active:BOOL,startingUp:BOOL,fadingOut:BOOL,width:I32,unobstructedBlocks:I32}
 record propulsion.thrusters.CreativeVectorThrusterMount propulsion.thrusters.CreativeVectorThrusterMount{constructionId:STRING,offsetX:I32,offsetY:I32,offsetZ:I32,forceX:I32,forceY:I32,forceZ:I32}
 record propulsion.thrusters.CreativeVectorThrusterState propulsion.thrusters.CreativeVectorThrusterState{gameTick:I64,throttle:F64,effectiveThrottle:F64,thrustPn:F64,maxThrustPn:F64,customThrust:BOOL,currentThrustPn:F64,targetVectorX:F64,targetVectorY:F64,currentVectorX:F64,currentVectorY:F64,startupProgress:F64,active:BOOL}
+record propulsion.thrusters.EngineState propulsion.thrusters.EngineState{gameTick:I64,width:I32,throttle:F64,effectiveThrottle:F64,currentThrustPn:F64,maxThrustPn:F64,startupProgress:F64,active:BOOL,fuel:STRING,fuelAmountMb:I32,fuelCapacityMb:I32,burnTicks:I32,energyFe:I32,energyCapacityFe:I32,targetVectorX:F64,targetVectorY:F64,currentVectorX:F64,currentVectorY:F64}
 record propulsion.thrusters.LiquidThrusterMount propulsion.thrusters.LiquidThrusterMount{constructionId:STRING,offsetX:I32,offsetY:I32,offsetZ:I32,forceX:I32,forceY:I32,forceZ:I32}
 record propulsion.thrusters.LiquidThrusterState propulsion.thrusters.LiquidThrusterState{gameTick:I64,throttle:F64,effectiveThrottle:F64,nominalThrustPn:F64,currentThrustPn:F64,fuel:STRING,fuelAmountMb:I32,fuelCapacityMb:I32,usableFuel:BOOL,startupProgress:F64,active:BOOL,unobstructedBlocks:I32}
+record propulsion.thrusters.RcsNozzle propulsion.thrusters.RcsNozzle{throttle:F64,currentThrustPn:F64,firing:BOOL,forceX:I32,forceY:I32,forceZ:I32}
+record propulsion.thrusters.RcsState propulsion.thrusters.RcsState{gameTick:I64,nozzleCount:I32,boosted:BOOL,currentThrustPn:F64,fuel:STRING,fuelAmountMb:I32,fuelCapacityMb:I32}
+record propulsion.thrusters.ThrusterMount propulsion.thrusters.ThrusterMount{constructionId:STRING,offsetX:I32,offsetY:I32,offsetZ:I32,forceX:I32,forceY:I32,forceZ:I32}
 operation propulsion propulsion 1 0 tombstone propulsion.thrusters.ThrusterBindings.acquire fun(String):Int
 operation propulsion propulsion 1 1 active propulsion.thrusters.ThrusterBindings.close fun(Int):Unit
 operation propulsion propulsion 1 2 active propulsion.thrusters.ThrusterBindings.setThrottle fun(Int,Double):Unit
@@ -25,3 +29,28 @@ operation propulsion propulsion 1 16 active propulsion.thrusters.LiquidThrusterB
 operation propulsion propulsion 1 17 active propulsion.thrusters.LiquidThrusterBindings.liquidState fun(Int):LiquidThrusterState
 operation propulsion propulsion 1 18 active propulsion.heat.BurnerBindings.burnerState fun(Int):LiquidBurnerState
 operation propulsion propulsion 1 19 active propulsion.thrusters.VectorThrusterBindings.vectorSetThrustPn fun(Int,Double):Unit
+operation propulsion propulsion 1 20 active propulsion.thrusters.IonEngineBindings.ionClose fun(Int):Unit
+operation propulsion propulsion 1 21 active propulsion.thrusters.IonEngineBindings.ionMount fun(Int):ThrusterMount
+operation propulsion propulsion 1 22 active propulsion.thrusters.IonEngineBindings.ionSetThrottle fun(Int,Double):Unit
+operation propulsion propulsion 1 23 active propulsion.thrusters.IonEngineBindings.ionState fun(Int):EngineState
+operation propulsion propulsion 1 24 active propulsion.thrusters.LiquidThrusterBindings.liquidWidth fun(Int):Int
+operation propulsion propulsion 1 25 active propulsion.thrusters.LiquidVectorEngineBindings.liquidVectorClose fun(Int):Unit
+operation propulsion propulsion 1 26 active propulsion.thrusters.LiquidVectorEngineBindings.liquidVectorMount fun(Int):ThrusterMount
+operation propulsion propulsion 1 27 active propulsion.thrusters.LiquidVectorEngineBindings.liquidVectorSetThrottle fun(Int,Double):Unit
+operation propulsion propulsion 1 28 active propulsion.thrusters.LiquidVectorEngineBindings.liquidVectorSetVector fun(Int,Double,Double):Unit
+operation propulsion propulsion 1 29 active propulsion.thrusters.LiquidVectorEngineBindings.liquidVectorState fun(Int):EngineState
+operation propulsion propulsion 1 30 active propulsion.thrusters.RcsEngineBindings.rcsClose fun(Int):Unit
+operation propulsion propulsion 1 31 active propulsion.thrusters.RcsEngineBindings.rcsMount fun(Int):ThrusterMount
+operation propulsion propulsion 1 32 active propulsion.thrusters.RcsEngineBindings.rcsNozzle fun(Int,Int):RcsNozzle
+operation propulsion propulsion 1 33 active propulsion.thrusters.RcsEngineBindings.rcsSetNozzle fun(Int,Int,Double):Unit
+operation propulsion propulsion 1 34 active propulsion.thrusters.RcsEngineBindings.rcsSetThrottle fun(Int,Double):Unit
+operation propulsion propulsion 1 35 active propulsion.thrusters.RcsEngineBindings.rcsState fun(Int):RcsState
+operation propulsion propulsion 1 36 active propulsion.thrusters.SolidFuelEngineBindings.solidClose fun(Int):Unit
+operation propulsion propulsion 1 37 active propulsion.thrusters.SolidFuelEngineBindings.solidMount fun(Int):ThrusterMount
+operation propulsion propulsion 1 38 active propulsion.thrusters.SolidFuelEngineBindings.solidSetThrottle fun(Int,Double):Unit
+operation propulsion propulsion 1 39 active propulsion.thrusters.SolidFuelEngineBindings.solidState fun(Int):EngineState
+operation propulsion propulsion 1 40 active propulsion.thrusters.VectorEngineBindings.ionVectorClose fun(Int):Unit
+operation propulsion propulsion 1 41 active propulsion.thrusters.VectorEngineBindings.ionVectorMount fun(Int):ThrusterMount
+operation propulsion propulsion 1 42 active propulsion.thrusters.VectorEngineBindings.ionVectorSetThrottle fun(Int,Double):Unit
+operation propulsion propulsion 1 43 active propulsion.thrusters.VectorEngineBindings.ionVectorSetVector fun(Int,Double,Double):Unit
+operation propulsion propulsion 1 44 active propulsion.thrusters.VectorEngineBindings.ionVectorState fun(Int):EngineState

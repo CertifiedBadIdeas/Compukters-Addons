@@ -45,7 +45,7 @@ class PropulsionCheckpointTest {
         val valid = PropulsionCheckpoint(listOf(ThrusterCommand(1, true, 0.5f, 20)), emptyList()).encode()
         assertFailsWith<IllegalArgumentException> { PropulsionCheckpoint.decode(valid + byteArrayOf(0)) }
         valid.indices.forEach { size -> assertFailsWith<IllegalArgumentException> { PropulsionCheckpoint.decode(valid.copyOf(size)) } }
-        assertFailsWith<IllegalArgumentException> { PropulsionCheckpoint.decode(valid.copyOf().also { it[0] = 3 }) }
+        assertFailsWith<IllegalArgumentException> { PropulsionCheckpoint.decode(valid.copyOf().also { it[0] = 4 }) }
         assertFailsWith<IllegalArgumentException> { PropulsionCheckpoint.decode(valid.copyOf().also { it[12] = 2 }) }
         listOf(
             ThrusterCommand(0, true, 0f, 20),
@@ -77,7 +77,7 @@ class PropulsionCheckpointTest {
         val old =
             snapshot
                 .encode()
-                .dropLast(4)
+                .dropLast(8)
                 .toByteArray()
                 .also { it[0] = 1 }
         assertEquals(snapshot, PropulsionCheckpoint.decode(old))
@@ -93,5 +93,17 @@ class PropulsionCheckpointTest {
         assertFailsWith<IllegalArgumentException> {
             snapshot.copy(vector = listOf(ThrusterCommand(7, true, 0.35f))).encode()
         }
+    }
+
+    @Test
+    fun `engine checkpoint retains partial nozzle control and independent steering`() {
+        val vector = EngineCommand(2, 4, null, -0.5f, 0.25f, emptyList())
+        val rcs = EngineCommand(3, 5, null, null, null, listOf(-1f, 0f, 0.8f, -1f))
+        val snapshot = PropulsionCheckpoint(emptyList(), emptyList(), engines = listOf(vector, rcs))
+        assertEquals(snapshot, PropulsionCheckpoint.decode(snapshot.encode()))
+        assertFailsWith<IllegalArgumentException> { vector.copy(kind = 2) }
+        assertFailsWith<IllegalArgumentException> { rcs.copy(nozzles = listOf(Float.NaN)) }
+        assertFailsWith<IllegalArgumentException> { rcs.copy(nozzles = listOf(0f, 1f)) }
+        assertFailsWith<IllegalArgumentException> { snapshot.copy(engines = listOf(vector, rcs.copy(handle = 2))) }
     }
 }

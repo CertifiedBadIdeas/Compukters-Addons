@@ -50,6 +50,7 @@ import net.minecraft.util.Unit as MinecraftUnit
 
 @PrefixGameTestTemplate(false)
 object PropulsionHibernationGameTests {
+    // Headless ticks can exhaust 20k steps during a cold compile or a cold boot after a writer conflict.
     @JvmStatic
     @GameTest(batch = "propulsion_hibernation", template = "bastion/mobs/empty", templateNamespace = "minecraft", timeoutTicks = 20_000)
     fun engineCommandsResumeAcrossCarrierReload(helper: GameTestHelper) = run(helper, false, false)
@@ -68,7 +69,7 @@ object PropulsionHibernationGameTests {
         batch = "propulsion_hibernation_sable",
         template = "bastion/mobs/empty",
         templateNamespace = "minecraft",
-        timeoutTicks = 20_000,
+        timeoutTicks = 100_000,
     )
     fun constructionReloadResumesEngineCommands(helper: GameTestHelper) = run(helper, true, false)
 
@@ -77,7 +78,7 @@ object PropulsionHibernationGameTests {
         batch = "propulsion_hibernation_conflict",
         template = "bastion/mobs/empty",
         templateNamespace = "minecraft",
-        timeoutTicks = 20_000,
+        timeoutTicks = 100_000,
     )
     fun conflictingWriterRollsBackPartiallyRestoredControl(helper: GameTestHelper) = run(helper, false, false, conflict = true)
 

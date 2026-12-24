@@ -88,16 +88,19 @@ internal class LiquidThrusterHost(
             )
         }
 
+    fun width(handle: Int): AddonCallResult<Int> = withHandle(handle) { addonCompleted(it.entity.width) }
+
     fun state(handle: Int): AddonCallResult<LiquidThrusterState> =
         withHandle(handle) { bound ->
             val entity = bound.entity
             val fluid = entity.fluidStack()
             val properties = entity.getFuelProperties(fluid.fluid)
             val usable = !fluid.isEmpty && entity.validFluid() && properties != null
+            // Propulsion includes the volume and size bonus in its native internal thrust units.
             val nominal =
                 if (usable) {
-                    PropulsionConfig.BASE_THRUST.get() * (entity as TransientThrusterControl).`compukters$atmosphericFactor`() *
-                        requireNotNull(properties).thrustMultiplier() * ThrusterFuelManager.getEfficiency(fluid.fluid)
+                    entity.maxThrustPn / PropulsionConfig.getThrustUnitsPerPnOrDefault() *
+                        (entity as TransientThrusterControl).`compukters$atmosphericFactor`()
                 } else {
                     0.0
                 }
@@ -237,13 +240,11 @@ internal class LiquidThrusterHost(
         ): ThrusterBlockEntity? {
             if (!level.hasChunkAt(position)) return null
             val entity = level.getBlockEntity(position) as? ThrusterBlockEntity ?: return null
-            // This API's fuel/capacity contract is intentionally the standard single liquid engine.
-            if (entity.javaClass != ThrusterBlockEntity::class.java || !entity.isController || entity.width != 1 ||
-                entity.isRemoved
-            ) {
-                return null
+            if (entity.javaClass != ThrusterBlockEntity::class.java || entity.isRemoved) return null
+            return entity.controllerBE?.takeIf {
+                it.javaClass == ThrusterBlockEntity::class.java && it.isController && !it.isRemoved &&
+                    level.hasChunkAt(it.blockPos) && level.getBlockEntity(it.blockPos) === it
             }
-            return entity
         }
 
         private fun restoreRedstone(entity: ThrusterBlockEntity) {

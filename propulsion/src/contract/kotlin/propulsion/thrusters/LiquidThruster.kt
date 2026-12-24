@@ -22,7 +22,7 @@ import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 
-/** Native server sample for an independent standard liquid engine. Thrust is in pN, fuel in mB.
+/** Native server sample for an standard liquid engine or its multiblock controller. Thrust is in pN, fuel in mB.
  * Nominal thrust excludes startup/throttle/obstruction; current thrust remains native authority.
  */
 value class LiquidThrusterState(
@@ -51,9 +51,12 @@ value class LiquidThrusterMount(
     val forceZ: Int,
 )
 
-/** Standard single liquid thruster; no synthetic fuel, thrust override or host flight controller. */
+/** Standard liquid thruster or multiblock controller; no synthetic fuel, thrust override or host flight controller. */
 @GuestDevice("propulsion:liquid_thruster", bindings = "LiquidThrusterBindings")
 interface LiquidThruster {
+    @GuestCall(binding = "liquidWidth")
+    fun width(): Int
+
     @GuestCall(binding = "liquidMount")
     fun mount(): LiquidThrusterMount
 

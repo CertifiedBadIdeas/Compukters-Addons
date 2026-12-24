@@ -65,11 +65,15 @@ internal object PropulsionGuestIntegration {
 
     @JvmStatic
     fun isControlled(entity: Any): Boolean =
-        when (entity) {
-            is CreativeThrusterBlockEntity -> leases.contains(entity)
-            is CreativeVectorThrusterBlockEntity -> vectorLeases.contains(entity)
-            is ThrusterBlockEntity -> liquidLeases.contains(entity)
-            else -> false
+        if (EngineHost.owned(entity)) {
+            true
+        } else {
+            when (entity) {
+                is CreativeThrusterBlockEntity -> leases.contains(entity)
+                is CreativeVectorThrusterBlockEntity -> vectorLeases.contains(entity)
+                is ThrusterBlockEntity -> liquidLeases.contains(entity)
+                else -> false
+            }
         }
 
     fun register() {
@@ -84,6 +88,7 @@ internal object PropulsionGuestIntegration {
                     ?: LiquidThrusterHost.resolve(contact.level, contact.position)?.let {
                         CompuktersPeripheralDevice(it.blockPos, LiquidThrusterHost.DEVICE_KEY)
                     }
+                    ?: EngineHost.discover(contact.level, contact.position)
                     ?: if (contact.level.hasChunkAt(contact.position)) {
                         (contact.level.getBlockEntity(contact.position) as? LiquidBurnerBlockEntity)
                             ?.takeUnless { it.isRemoved }
@@ -92,17 +97,24 @@ internal object PropulsionGuestIntegration {
                         null
                     }
             },
-            listOf(contract, VectorThrusterHost.contract, LiquidThrusterHost.contract, LiquidBurnerEndpoint.contract),
+            listOf(
+                contract,
+                VectorThrusterHost.contract,
+                LiquidThrusterHost.contract,
+                LiquidBurnerEndpoint.contract,
+            ) + EngineHost.contracts,
         )
         NeoForge.EVENT_BUS.addListener<ServerTickEvent.Post> {
             leases.reap()
             vectorLeases.reap()
             liquidLeases.reap()
+            EngineHost.reap()
         }
         NeoForge.EVENT_BUS.addListener<ServerStoppedEvent> {
             leases.releaseAll()
             vectorLeases.releaseAll()
             liquidLeases.releaseAll()
+            EngineHost.stop()
         }
     }
 
@@ -142,6 +154,88 @@ internal object PropulsionGuestIntegration {
 
         private val vectorHost = VectorThrusterHost(computer, vectorLeases)
         private val liquidHost = LiquidThrusterHost(computer, liquidLeases)
+
+        private val engines = EngineHost(computer)
+
+        override fun liquidWidth(handle: Int) = liquidHost.width(handle)
+
+        override fun solidMount(handle: Int) = engines.mount(EngineKind.SOLID_FUEL, handle)
+
+        override fun solidState(handle: Int) = engines.state(EngineKind.SOLID_FUEL, handle)
+
+        override fun solidSetThrottle(
+            handle: Int,
+            throttle: Double,
+        ) = engines.setThrottle(EngineKind.SOLID_FUEL, handle, throttle)
+
+        override fun solidClose(handle: Int) = engines.close(EngineKind.SOLID_FUEL, handle)
+
+        override fun ionMount(handle: Int) = engines.mount(EngineKind.ION, handle)
+
+        override fun ionState(handle: Int) = engines.state(EngineKind.ION, handle)
+
+        override fun ionSetThrottle(
+            handle: Int,
+            throttle: Double,
+        ) = engines.setThrottle(EngineKind.ION, handle, throttle)
+
+        override fun ionClose(handle: Int) = engines.close(EngineKind.ION, handle)
+
+        override fun ionVectorMount(handle: Int) = engines.mount(EngineKind.VECTOR, handle)
+
+        override fun ionVectorState(handle: Int) = engines.state(EngineKind.VECTOR, handle)
+
+        override fun ionVectorSetThrottle(
+            handle: Int,
+            throttle: Double,
+        ) = engines.setThrottle(EngineKind.VECTOR, handle, throttle)
+
+        override fun ionVectorClose(handle: Int) = engines.close(EngineKind.VECTOR, handle)
+
+        override fun ionVectorSetVector(
+            handle: Int,
+            x: Double,
+            y: Double,
+        ) = engines.setVector(EngineKind.VECTOR, handle, x, y)
+
+        override fun liquidVectorMount(handle: Int) = engines.mount(EngineKind.LIQUID_VECTOR, handle)
+
+        override fun liquidVectorState(handle: Int) = engines.state(EngineKind.LIQUID_VECTOR, handle)
+
+        override fun liquidVectorSetThrottle(
+            handle: Int,
+            throttle: Double,
+        ) = engines.setThrottle(EngineKind.LIQUID_VECTOR, handle, throttle)
+
+        override fun liquidVectorClose(handle: Int) = engines.close(EngineKind.LIQUID_VECTOR, handle)
+
+        override fun liquidVectorSetVector(
+            handle: Int,
+            x: Double,
+            y: Double,
+        ) = engines.setVector(EngineKind.LIQUID_VECTOR, handle, x, y)
+
+        override fun rcsMount(handle: Int) = engines.mount(EngineKind.RCS, handle)
+
+        override fun rcsState(handle: Int) = engines.rcsState(EngineKind.RCS, handle)
+
+        override fun rcsSetThrottle(
+            handle: Int,
+            throttle: Double,
+        ) = engines.setThrottle(EngineKind.RCS, handle, throttle)
+
+        override fun rcsClose(handle: Int) = engines.close(EngineKind.RCS, handle)
+
+        override fun rcsNozzle(
+            handle: Int,
+            index: Int,
+        ) = engines.nozzle(EngineKind.RCS, handle, index)
+
+        override fun rcsSetNozzle(
+            handle: Int,
+            index: Int,
+            throttle: Double,
+        ) = engines.setNozzle(EngineKind.RCS, handle, index, throttle)
 
         override fun burnerState(handle: Int): AddonCallResult<LiquidBurnerState> {
             checkThread()
@@ -264,7 +358,7 @@ internal object PropulsionGuestIntegration {
                         bound.entity.thrustConfig + 1,
                     )
                 }
-            return PropulsionCheckpoint(ordinary, vectorHost.checkpoint(), liquidHost.checkpoint()).encode()
+            return PropulsionCheckpoint(ordinary, vectorHost.checkpoint(), liquidHost.checkpoint(), engines.checkpoint()).encode()
         }
 
         override fun restoreCheckpoint(state: ByteArray) {
@@ -292,6 +386,7 @@ internal object PropulsionGuestIntegration {
                 }
                 vectorHost.restoreCheckpoint(saved.vector)
                 liquidHost.restoreCheckpoint(saved.liquid)
+                engines.restore(saved.engines)
             } catch (failure: Exception) {
                 runCatching(::reset).onFailure(failure::addSuppressed)
                 throw failure
@@ -307,7 +402,11 @@ internal object PropulsionGuestIntegration {
                     try {
                         vectorHost.reset()
                     } finally {
-                        liquidHost.reset()
+                        try {
+                            liquidHost.reset()
+                        } finally {
+                            engines.reset()
+                        }
                     }
                 } finally {
                     handles.clear()

@@ -29,6 +29,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.lazyhat.compukters.integration.propulsion.PropulsionGuestIntegration;
 import ru.lazyhat.compukters.integration.propulsion.VectorThrusterControl;
+import ru.lazyhat.compukters.integration.propulsion.LiquidVectorTargets;
 
 @Mixin(value = VectorThrusterBlockEntity.class, remap = false)
 public abstract class VectorThrusterControlMixin implements VectorThrusterControl {
@@ -39,6 +40,9 @@ public abstract class VectorThrusterControlMixin implements VectorThrusterContro
     @Unique private float compukters$vectorY;
     @Shadow protected abstract void updateMappedTargets();
 
+    @Override public float compukters$vectorX() { return compukters$vectorX; }
+    @Override public float compukters$vectorY() { return compukters$vectorY; }
+
     @Override
     public boolean compukters$hasVectorOverride() { return compukters$vectorOverride; }
 
@@ -47,7 +51,8 @@ public abstract class VectorThrusterControlMixin implements VectorThrusterContro
         compukters$vectorX = x;
         compukters$vectorY = y;
         compukters$vectorOverride = true;
-        updateMappedTargets();
+        if (this instanceof LiquidVectorTargets liquid) liquid.compukters$refreshLiquidTargets();
+        else updateMappedTargets();
         VectorThrusterBlockEntity entity = (VectorThrusterBlockEntity) (Object) this;
         entity.setChanged();
         entity.notifyUpdate();
@@ -56,7 +61,8 @@ public abstract class VectorThrusterControlMixin implements VectorThrusterContro
     @Override
     public void compukters$clearVector() {
         compukters$vectorOverride = false;
-        updateMappedTargets();
+        if (this instanceof LiquidVectorTargets liquid) liquid.compukters$refreshLiquidTargets();
+        else updateMappedTargets();
         VectorThrusterBlockEntity entity = (VectorThrusterBlockEntity) (Object) this;
         entity.setChanged();
         entity.notifyUpdate();

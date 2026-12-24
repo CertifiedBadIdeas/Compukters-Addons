@@ -22,5 +22,7 @@ package ru.lazyhat.compukters.integration.propulsion;
 public interface VectorThrusterControl {
     void compukters$setVector(float x, float y);
     void compukters$clearVector();
+    float compukters$vectorX();
+    float compukters$vectorY();
     boolean compukters$hasVectorOverride();
 }

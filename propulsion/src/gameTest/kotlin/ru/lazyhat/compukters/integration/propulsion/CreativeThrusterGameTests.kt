@@ -303,6 +303,7 @@ object PropulsionGameTestRegistration {
     fun register(event: RegisterGameTestsEvent) {
         event.register(CreativeThrusterGameTests::class.java)
         event.register(LiquidThrusterGameTests::class.java)
+        event.register(EngineGameTests::class.java)
         event.register(LiquidBurnerGameTests::class.java)
         event.register(CreativeVectorThrusterGameTests::class.java)
         event.register(CommandBatchGameTests::class.java)
