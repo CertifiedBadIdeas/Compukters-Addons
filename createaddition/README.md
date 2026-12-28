@@ -23,7 +23,7 @@ fun main() {
 Heat values are 0=NONE, 1=SMOULDERING, 2=FADING, 3=KINDLED and 4=SEETHING. Quantity is liquid in the tank, independently
 of fuel already converted to burning time. The API is read-only and never fills, drains or extinguishes a burner.
 A replaced, unloaded or disconnected burner invalidates its exact-instance handle; reacquire through the provider.
-The base enforces exclusive program ownership. Active observations do not support execution hibernation.
+Several programs can observe the same burner. Active observations do not support execution hibernation.
 
 Capability `createaddition:createaddition` version 1.0 introduces operation 0, returning the immutable four-I32
 `BurnerStatus` record; `src/contract/addon.lock` is authoritative. It adds an optional addon contract without
@@ -59,6 +59,6 @@ Run `generateCompuktersGuestSources` to inspect the result. Check in `src/contra
 only `updateCompuktersAddonAbiLock` changes selectors/tombstones after an intentional contract edit.
 Every immediate `@GuestCall` gets an ordinary method and a typed batch command factory; `@GuestWait` may wait and is excluded.
 Boundary records are inferred from signatures without an annotation. Batch results support iteration and typed lookup by command identity.
-SDK 0.9 uses command ABI 2; older batch programs must be recompiled.
+Build this version with [SDK 10.0](../README.md#select-the-sdk). Recompile older batch programs.
 The generated host validates declared parameter constraints and derives command eligibility.
 See the [SDK authoring guide](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/docs/developers/addon-development.md).

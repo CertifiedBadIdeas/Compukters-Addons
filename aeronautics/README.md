@@ -47,7 +47,7 @@ An active native Sequenced Gearshift instruction must finish before digital cont
 
 Angles use degrees about the outward bearing axis and are relative to the physical base, including when
 the base rotates. Positive angles follow the right-hand rule. The initial value is the native joint angle
-in −180..180; complete turns are counted while the handle is acquired. Closing and reacquiring starts a
+in −180..180. All observers see the same accumulated turns during digital control. A new controller starts a
 new angle observation session. Absolute targets and resulting relative targets are bounded to ±360000
 degrees. Observations use server ticks and the upstream logical pose/solver velocity. External motion
 faster than half a revolution per observation tick is outside the unwrapped-angle contract.
@@ -65,14 +65,13 @@ braking takes physical time. Loss, replacement, disassembly or disconnection rai
 `compukter.io.IOException` for a stale handle instead of reporting completion. Uninitialized physics
 or an unavailable assembled mechanism may raise `IllegalStateException`.
 
-Acquisition uses Compukters' exact-device exclusive lease. Other programs cannot acquire the same
-bearing concurrently. `close()`, program exit/termination and observed network loss cancel digital
+Programs can share bearing telemetry. The first motion command claims exclusive control.
+`release()` keeps the reference usable. Release, close, program exit and observed network loss cancel digital
 travel, capture the current actual angle and return control to native kinetics/redstone. A powered
 native cog may immediately resume normal rotation after release. To hold the target, keep the program
-running. Saved execution with an acquired servo is currently unsupported: unload/reload releases
-control and the computer cold boots with its files retained. An unused host, or one whose observed servo
-handles have all been closed, supports an empty checkpoint so installing Aeronautics does not interrupt
-unrelated programs during unload or ship transfer. Transferring an active servo remains unsupported.
+running. Active steering and servo control prevent execution checkpoints. Unload releases
+control and the computer cold boots with its files retained. Reading telemetry alone does
+not prevent a checkpoint. Look up unstamped devices again after a reload.
 
 ## Docking observations (API 1.1)
 
@@ -88,7 +87,7 @@ When Offroad is installed, bind a Wheel Mount with the peripheral configurator a
 for the program. With the `aeronautics` addon selected, Guest Kotlin can turn the mount with
 `WheelSteering.named("nose-gear").steer(signal)` from `aeronautics.offroad`. The signed input
 ranges from -15 to 15 and zero centers the mount. `angle()` reads its current deflection in
-degrees. Closing the handle or ending the program returns the mount to redstone control.
+degrees. The first steering command takes control. Calling `release()`, closing the handle or ending the program returns the mount to the current redstone signal.
 
 ## Development
 
@@ -130,7 +129,7 @@ Run `generateCompuktersGuestSources` to inspect the result. Check in `src/contra
 only `updateCompuktersAddonAbiLock` changes selectors/tombstones after an intentional contract edit.
 Every immediate `@GuestCall` gets an ordinary method and a typed batch command factory; `@GuestWait` may wait and is excluded.
 Boundary records are inferred from signatures without an annotation. Batch results support iteration and typed lookup by command identity.
-SDK 0.9 uses command ABI 2; older batch programs must be recompiled.
+Build this version with [SDK 10.0](../README.md#select-the-sdk). Recompile older batch programs.
 The generated host validates declared parameter constraints and derives command eligibility.
 See the [SDK authoring guide](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/docs/developers/addon-development.md).
 

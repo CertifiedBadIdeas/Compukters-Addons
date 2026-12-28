@@ -54,3 +54,11 @@ operation propulsion propulsion 1 41 active propulsion.thrusters.VectorEngineBin
 operation propulsion propulsion 1 42 active propulsion.thrusters.VectorEngineBindings.ionVectorSetThrottle fun(Int,Double):Unit
 operation propulsion propulsion 1 43 active propulsion.thrusters.VectorEngineBindings.ionVectorSetVector fun(Int,Double,Double):Unit
 operation propulsion propulsion 1 44 active propulsion.thrusters.VectorEngineBindings.ionVectorState fun(Int):EngineState
+operation propulsion propulsion 1 45 active propulsion.thrusters.IonEngineBindings.ionThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 46 active propulsion.thrusters.LiquidThrusterBindings.liquidThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 47 active propulsion.thrusters.LiquidVectorEngineBindings.liquidVectorThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 48 active propulsion.thrusters.RcsEngineBindings.rcsThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 49 active propulsion.thrusters.SolidFuelEngineBindings.solidFuelThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 50 active propulsion.thrusters.ThrusterBindings.creativeThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 51 active propulsion.thrusters.VectorEngineBindings.vectorThrusterReleaseControl fun(Int):Unit
+operation propulsion propulsion 1 52 active propulsion.thrusters.VectorThrusterBindings.creativeVectorThrusterReleaseControl fun(Int):Unit

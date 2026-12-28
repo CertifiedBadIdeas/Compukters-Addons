@@ -46,7 +46,6 @@ import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralAccessExcep
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralContract
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralDevice
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralProvider
-import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPersistentPeripheralEndpoint
 import ru.lazyhat.compukters.lang.runtime.vm.HostFailureKind
 
 internal object PropulsionGuestIntegration {
@@ -77,9 +76,9 @@ internal object PropulsionGuestIntegration {
         }
 
     fun register() {
-        CompuktersAddonRegistry.register(
+        CompuktersAddonRegistry.registerShared(
             PropulsionAddonContract.guestApi(PropulsionGuestIntegration::class.java),
-            CompuktersAddonHostFactory { computer -> PropulsionAddonContract.host(ThrusterHost(computer, leases)) },
+            CompuktersAddonHostFactory { computer -> PropulsionAddonContract.host(ThrusterHost(computer, leases), computer) },
             CompuktersPeripheralProvider { contact ->
                 controller(contact.level, contact.position)?.let { CompuktersPeripheralDevice(it.blockPos, DEVICE_KEY) }
                     ?: VectorThrusterHost.resolve(contact.level, contact.position)?.let {
@@ -140,7 +139,7 @@ internal object PropulsionGuestIntegration {
         internal class BoundThruster(
             val entity: CreativeThrusterBlockEntity,
             private val reachable: () -> Boolean,
-        ) : CompuktersPersistentPeripheralEndpoint {
+        ) : ThrusterEndpoint() {
             override val identity: Any get() = entity
             override val persistentIdentity: String get() = (entity as TransientThrusterControl).`compukters$persistentIdentity`()
 
@@ -375,7 +374,7 @@ internal object PropulsionGuestIntegration {
                             return@forEach // The shared session preserves a stale handle for a missing/replaced engine.
                         }
                     require(bound.entity.computerBehaviour?.hasAttachedComputer() != true) { "Thruster controlled by ComputerCraft" }
-                    require(leases.claim(bound.entity, this, bound::valid) { restoreRedstone(bound.entity) }) {
+                    require(bound.claim(leases, bound.entity, this, bound::valid) { restoreRedstone(bound.entity) }) {
                         "Thruster controlled by another program"
                     }
                     handles[command.handle] = bound
@@ -423,7 +422,7 @@ internal object PropulsionGuestIntegration {
                 if (entity.computerBehaviour?.hasAttachedComputer() == true) {
                     return@withHandle addonFailed(HostFailureKind.OTHER, "Creative Thruster is controlled by ComputerCraft")
                 }
-                val claimed = leases.claim(entity, this, bound::valid) { restoreRedstone(entity) }
+                val claimed = bound.claim(leases, entity, this, bound::valid) { restoreRedstone(entity) }
                 if (!claimed) return@withHandle addonFailed(HostFailureKind.OTHER, "Creative Thruster is controlled by another program")
                 action(entity)
                 addonCompleted(Unit)

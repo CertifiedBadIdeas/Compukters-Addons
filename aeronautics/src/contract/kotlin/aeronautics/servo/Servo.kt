@@ -15,6 +15,7 @@
  */
 package aeronautics.servo
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
@@ -37,12 +38,14 @@ interface Servo {
     @GuestCall(binding = "state")
     fun state(): ServoState
 
+    @Controlled
     @GuestCall(binding = "moveTo")
     fun moveTo(
         @DoubleRange(min = -360000.0, max = 360000.0) degrees: Double,
         @DoubleRange(min = 0.1, max = 360.0) speed: Double,
     ): Unit
 
+    @Controlled
     @GuestCall(binding = "rotateBy")
     fun rotateBy(
         @DoubleRange(min = -360000.0, max = 360000.0) degrees: Double,
@@ -50,6 +53,7 @@ interface Servo {
     ): Unit
 
     /** Cancel travel and hold the current actual angle. Braking takes physical time. */
+    @Controlled
     @GuestCall(binding = "stop")
     fun stop(): Unit
 

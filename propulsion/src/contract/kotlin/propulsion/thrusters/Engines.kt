@@ -18,6 +18,7 @@
 
 package propulsion.thrusters
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
@@ -82,6 +83,7 @@ interface SolidFuelThruster {
     @GuestCall(binding = "solidState")
     fun state(): EngineState
 
+    @Controlled
     @GuestCall(binding = "solidSetThrottle")
     fun setThrottle(@DoubleRange(min = 0.0, max = 1.0) throttle: Double): Unit
 
@@ -97,6 +99,7 @@ interface IonThruster {
     @GuestCall(binding = "ionState")
     fun state(): EngineState
 
+    @Controlled
     @GuestCall(binding = "ionSetThrottle")
     fun setThrottle(@DoubleRange(min = 0.0, max = 1.0) throttle: Double): Unit
 
@@ -112,9 +115,11 @@ interface VectorThruster {
     @GuestCall(binding = "ionVectorState")
     fun state(): EngineState
 
+    @Controlled
     @GuestCall(binding = "ionVectorSetThrottle")
     fun setThrottle(@DoubleRange(min = 0.0, max = 1.0) throttle: Double): Unit
 
+    @Controlled
     @GuestCall(binding = "ionVectorSetVector")
     fun setVector(
         @DoubleRange(min = -1.0, max = 1.0) x: Double,
@@ -133,9 +138,11 @@ interface LiquidVectorThruster {
     @GuestCall(binding = "liquidVectorState")
     fun state(): EngineState
 
+    @Controlled
     @GuestCall(binding = "liquidVectorSetThrottle")
     fun setThrottle(@DoubleRange(min = 0.0, max = 1.0) throttle: Double): Unit
 
+    @Controlled
     @GuestCall(binding = "liquidVectorSetVector")
     fun setVector(
         @DoubleRange(min = -1.0, max = 1.0) x: Double,
@@ -154,6 +161,7 @@ interface RcsThruster {
     @GuestCall(binding = "rcsState")
     fun state(): RcsState
 
+    @Controlled
     @GuestCall(binding = "rcsSetThrottle")
     fun setThrottle(@DoubleRange(min = 0.0, max = 1.0) throttle: Double): Unit
 
@@ -161,6 +169,7 @@ interface RcsThruster {
     @GuestCall(binding = "rcsNozzle")
     fun nozzle(@IntRange(min = 0, max = 3) index: Int): RcsNozzle
 
+    @Controlled
     @GuestCall(binding = "rcsSetNozzle")
     fun setNozzle(
         @IntRange(min = 0, max = 3) index: Int,

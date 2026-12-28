@@ -44,7 +44,7 @@ repositories {
 }
 apply(from = rootProject.file("gradle/sable-libraries.gradle.kts"))
 apply(from = "gradle/aeronautics-libraries.gradle.kts")
-compuktersAddon { register("aeronautics", "1.0") }
+compuktersAddon { register("aeronautics") }
 
 val gameTest by sourceSets.creating
 kotlin.target.compilations.named(gameTest.name) { associateWith(kotlin.target.compilations.getByName("main")) }

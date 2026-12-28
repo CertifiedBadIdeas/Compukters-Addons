@@ -1,6 +1,7 @@
 // Copyright 2026 Vsevolod Petrov (lazyhat). Licensed under Apache-2.0.
 package connected.battery
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 
@@ -22,7 +23,8 @@ interface KineticBattery {
     @GuestCall(binding = "batteryState")
     fun state(): KineticBatteryState
 
-    /** Overrides native redstone until close/program exit. False selects native charging mode. */
+    /** Overrides native redstone until release, close or program exit. False selects native charging mode. */
+    @Controlled
     @GuestCall(binding = "setDischarging")
     fun setDischarging(enabled: Boolean): Unit
 

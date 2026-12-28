@@ -34,7 +34,6 @@ import ru.lazyhat.compukters.api.addon.addonFailed
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersComputerContext
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralAccessException
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralContract
-import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPersistentPeripheralEndpoint
 import ru.lazyhat.compukters.lang.runtime.vm.HostFailureKind
 
 internal class LiquidThrusterHost(
@@ -44,7 +43,7 @@ internal class LiquidThrusterHost(
     internal class BoundThruster(
         val entity: ThrusterBlockEntity,
         private val reachable: () -> Boolean,
-    ) : CompuktersPersistentPeripheralEndpoint {
+    ) : ThrusterEndpoint() {
         override val identity: Any get() = entity
         override val persistentIdentity: String get() = (entity as TransientThrusterControl).`compukters$persistentIdentity`()
         private var stale = false
@@ -130,7 +129,7 @@ internal class LiquidThrusterHost(
         return withHandle(handle) { bound ->
             val entity = bound.entity
             if (entity.computerBehaviour?.hasAttachedComputer() == true) return@withHandle invalid("Thruster controlled by ComputerCraft")
-            if (!leases.claim(entity, this, {
+            if (!bound.claim(leases, entity, this, {
                     bound.valid() && entity.computerBehaviour?.hasAttachedComputer() != true
                 }) { restoreRedstone(entity) }
             ) {
@@ -176,7 +175,9 @@ internal class LiquidThrusterHost(
                 }
             val entity = bound.entity
             require(entity.computerBehaviour?.hasAttachedComputer() != true) { "Thruster controlled by ComputerCraft" }
-            require(leases.claim(entity, this, bound::valid) { restoreRedstone(entity) }) { "Thruster controlled by another program" }
+            require(
+                bound.claim(leases, entity, this, bound::valid) { restoreRedstone(entity) },
+            ) { "Thruster controlled by another program" }
             handles[command.handle] = bound
             if (command.digitalInput == 0f) {
                 (entity as TransientThrusterControl).`compukters$clearProgramPower`()

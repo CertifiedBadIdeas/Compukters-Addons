@@ -32,7 +32,6 @@ import ru.lazyhat.compukters.api.addon.addonFailed
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersComputerContext
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralAccessException
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralContract
-import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPersistentPeripheralEndpoint
 import ru.lazyhat.compukters.lang.runtime.vm.HostFailureKind
 
 internal class VectorThrusterHost(
@@ -42,7 +41,7 @@ internal class VectorThrusterHost(
     internal class BoundThruster(
         val entity: CreativeVectorThrusterBlockEntity,
         private val reachable: () -> Boolean,
-    ) : CompuktersPersistentPeripheralEndpoint {
+    ) : ThrusterEndpoint() {
         override val identity: Any get() = entity
         override val persistentIdentity: String get() = (entity as TransientThrusterControl).`compukters$persistentIdentity`()
 
@@ -194,7 +193,7 @@ internal class VectorThrusterHost(
                 "Restored thrust exceeds configured limit"
             }
             require(
-                leases.claim(entity, this, bound::valid) { restoreRedstone(entity) },
+                bound.claim(leases, entity, this, bound::valid) { restoreRedstone(entity) },
             ) { "Vector thruster controlled by another program" }
             handles[command.handle] = bound
             entity.setDigitalInput(command.digitalInput)
@@ -232,7 +231,7 @@ internal class VectorThrusterHost(
             val computerCraftAttached = entity.computerBehaviour?.hasAttachedComputer() == true
             if (computerCraftAttached) return@withHandle invalid("Creative Vector Thruster is controlled by ComputerCraft")
             val claimed =
-                leases.claim(entity, this, {
+                bound.claim(leases, entity, this, {
                     bound.valid() && entity.computerBehaviour?.hasAttachedComputer() != true
                 }) { restoreRedstone(entity) }
             if (!claimed) return@withHandle invalid("Creative Vector Thruster is controlled by another program")

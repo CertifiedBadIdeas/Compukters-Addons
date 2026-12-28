@@ -24,6 +24,7 @@ import ru.lazyhat.compukters.api.addon.ProgramAddonCompletion
 import ru.lazyhat.compukters.api.addon.ProgramAddonDispatch
 import ru.lazyhat.compukters.api.addon.ProgramAddonHost
 import ru.lazyhat.compukters.api.addon.ProgramAddonRequest
+import ru.lazyhat.compukters.api.commands.ProgramCommandProvider
 import ru.lazyhat.compukters.lang.runtime.capability.HostResponse
 import ru.lazyhat.compukters.lang.runtime.vm.CapabilityIdentity
 import ru.lazyhat.compukters.lang.runtime.vm.HostFailureKind
@@ -85,7 +86,7 @@ class CreateHostStateTest {
                         ?: CreateNamedResolution.Failed(HostFailureKind.UNAVAILABLE, "missing")
                 },
             )
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
 
         val sideHandle = state.acquireSpeedometer(0).handleValue()
         assertEquals(sideHandle, state.acquireSpeedometerByName("wheel").handleValue())
@@ -117,7 +118,7 @@ class CreateHostStateTest {
     fun `speedometer handle is stable and its Float wait completes after a change`() {
         val speedometer = FakeSpeedometer(16f)
         val state = CreateHostState { side, kind -> if (side == 0 && kind == PeripheralKind.SPEEDOMETER) speedometer else null }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
 
         val firstHandle = state.acquireSpeedometer(0).handleValue()
         val secondHandle = state.acquireSpeedometer(0).handleValue()
@@ -148,7 +149,7 @@ class CreateHostStateTest {
                     else -> null
                 }
             }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val stressHandle = state.acquireStressometer(2).handleValue()
         val controllerHandle = state.acquireRotationController(1).handleValue()
 
@@ -170,7 +171,7 @@ class CreateHostStateTest {
         val second = FakeSpeedometer(32f)
         var current = first
         val state = CreateHostState { _, kind -> if (kind == PeripheralKind.SPEEDOMETER) current else null }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val oldHandle = state.acquireSpeedometer(0).handleValue()
         val wait = request(2, oldHandle, requestId = 12)
         assertEquals(ProgramAddonDispatch.Pending, host.dispatch(wait))
@@ -195,7 +196,7 @@ class CreateHostStateTest {
     fun `missing wrong and unknown attachments fail without selecting another device`() {
         val stressometer = FakeStressometer(4f, 8f)
         val state = CreateHostState { side, kind -> if (side == 3 && kind == PeripheralKind.STRESSOMETER) stressometer else null }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
 
         assertEquals(
             AddonCallResult.Failed(HostFailureKind.UNAVAILABLE, "No matching Create kinetic device is attached on that side"),
@@ -228,7 +229,7 @@ class CreateHostStateTest {
     fun `Float responses preserve non-finite values and signed zero changes`() {
         val speedometer = FakeSpeedometer(Float.POSITIVE_INFINITY)
         val state = CreateHostState { _, kind -> if (kind == PeripheralKind.SPEEDOMETER) speedometer else null }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val handle = state.acquireSpeedometer(0).handleValue()
 
         assertEquals(Float.POSITIVE_INFINITY.toBits(), assertIs<HostResponse.FloatSuccess>(host.completed(1, handle)).value.toBits())
@@ -244,7 +245,7 @@ class CreateHostStateTest {
     @Test
     fun `handle and wait limits are bounded and reset cancels retained state`() {
         val state = CreateHostState { _, kind -> if (kind == PeripheralKind.SPEEDOMETER) FakeSpeedometer(0f) else null }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         repeat(64) { assertIs<AddonCallResult.Completed<Int>>(state.acquireSpeedometer(0)) }
         assertEquals(
             AddonCallResult.Failed(HostFailureKind.UNAVAILABLE, "Create kinetic device handle limit was reached"),
@@ -254,7 +255,7 @@ class CreateHostStateTest {
         host.reset()
         val speedometer = FakeSpeedometer(0f)
         val waiting = CreateHostState { _, kind -> if (kind == PeripheralKind.SPEEDOMETER) speedometer else null }
-        val waitingHost = CreateAddonContract.host(waiting)
+        val waitingHost = CreateAddonContract.host(waiting, TestDeviceControl())
         val handle = waiting.acquireSpeedometer(0).handleValue()
         repeat(64) { requestId ->
             assertEquals(ProgramAddonDispatch.Pending, waitingHost.dispatch(request(2, handle, requestId = 1_000L + requestId)))
@@ -323,7 +324,8 @@ class CreateHostStateTest {
                     }
                 },
             )
-        val host = CreateAddonContract.host(state)
+        val control = TestDeviceControl()
+        val host = CreateAddonContract.host(state, control)
 
         fun invoke(
             operation: Int,
@@ -341,8 +343,25 @@ class CreateHostStateTest {
         assertEquals(HostResponse.BoolSuccess(false), invoke(30, 7))
         assertEquals(HostResponse.BoolSuccess(true), invoke(31, 7, true))
         assertEquals(HostResponse.BoolSuccess(true), invoke(30, 7))
+        control.busy = true
         assertEquals(HostResponse.BoolSuccess(false), invoke(32, 8))
+        val commands = (host as ProgramCommandProvider).commandBindings
+        val write = commands.single { it.operation == 33 }
+        val release = commands.single { it.symbol.endsWith(".clutchReleaseControl") }
+        val arguments = listOf(VmValue.I32(8), VmValue.Bool(true))
+        assertIs<HostResponse.Failure>(invoke(33, 8, true))
+        assertIs<HostResponse.Failure>(write.execute(arguments))
+        assertFalse(connected)
+        assertTrue(control.owners.isEmpty())
+        control.busy = false
+        assertEquals(HostResponse.BoolSuccess(true), write.execute(arguments))
+        assertEquals(setOf("create:clutch" to 8), control.owners)
+        assertEquals(HostResponse.UnitSuccess, invoke(release.operation, 8))
+        assertTrue(control.owners.isEmpty())
         assertEquals(HostResponse.BoolSuccess(true), invoke(33, 8, true))
+        assertEquals(setOf("create:clutch" to 8), control.owners)
+        assertEquals(HostResponse.UnitSuccess, release.execute(listOf(VmValue.I32(8))))
+        assertTrue(control.owners.isEmpty())
         assertEquals(HostResponse.BoolSuccess(false), invoke(33, 8, false))
         available = false
         assertIs<HostResponse.Failure>(invoke(31, 7, false))

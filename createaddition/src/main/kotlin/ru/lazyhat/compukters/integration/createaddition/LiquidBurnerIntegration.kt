@@ -33,7 +33,7 @@ object LiquidBurnerIntegration {
         }
 
     fun register() {
-        CompuktersAddonRegistry.register(
+        CompuktersAddonRegistry.registerShared(
             CreateadditionAddonContract.guestApi(LiquidBurnerIntegration::class.java),
             CompuktersAddonHostFactory { computer ->
                 CreateadditionAddonContract.host(LiquidBurnerHost { handle -> computer.peripheral(contract, handle) })

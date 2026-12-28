@@ -23,9 +23,9 @@ import ru.lazyhat.compukters.integration.connected.mixin.KineticBatteryPowerInvo
 @Mod("compukters_connected")
 class ConnectedAddon {
     init {
-        CompuktersAddonRegistry.register(
+        CompuktersAddonRegistry.registerShared(
             ConnectedAddonContract.guestApi(ConnectedAddon::class.java),
-            CompuktersAddonHostFactory { ConnectedAddonContract.host(BatteryHost(it)) },
+            CompuktersAddonHostFactory { ConnectedAddonContract.host(BatteryHost(it), it) },
             CompuktersPeripheralProvider { contact ->
                 if (!contact.level.hasChunkAt(contact.position)) {
                     null
@@ -104,8 +104,6 @@ internal class BatteryEndpoint(
 internal class BatteryHost(
     private val computer: CompuktersComputerContext,
 ) : ConnectedCapabilityHandler {
-    private val endpoints = mutableSetOf<BatteryEndpoint>()
-
     override fun batteryState(handle: Int): AddonCallResult<KineticBatteryState> = withBattery(handle) { it.state() }
 
     override fun setDischarging(
@@ -116,23 +114,16 @@ internal class BatteryHost(
     override fun batteryClose(handle: Int): AddonCallResult<Unit> =
         withBattery(handle) {
             computer.closePeripheral(BatteryEndpoint.contract, handle)
-            endpoints.remove(it)
             Unit
         }
 
     override fun checkpoint(): ByteArray {
-        check(endpoints.isEmpty()) { "Active Connected battery resources do not support hibernation" }
+        check(!computer.hasDeviceControl) { "Active Connected battery resources do not support hibernation" }
         return byteArrayOf()
     }
 
     override fun restoreCheckpoint(state: ByteArray) {
         require(state.isEmpty()) { "Connected battery resources do not support restoration" }
-        reset()
-    }
-
-    override fun reset() {
-        endpoints.forEach { it.release() }
-        endpoints.clear()
     }
 
     private fun <T> withBattery(
@@ -142,7 +133,6 @@ internal class BatteryHost(
         check(computer.level.server.isSameThread)
         return try {
             val endpoint = computer.peripheral(BatteryEndpoint.contract, handle)
-            endpoints.add(endpoint)
             addonCompleted(action(endpoint))
         } catch (failure: CompuktersPeripheralAccessException) {
             addonFailed(failure.kind, failure.message)

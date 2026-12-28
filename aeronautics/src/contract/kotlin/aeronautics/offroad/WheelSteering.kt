@@ -1,6 +1,7 @@
 // Copyright 2026 Vsevolod Petrov (lazyhat). Licensed under Apache-2.0.
 package aeronautics.offroad
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 import ru.lazyhat.compukters.api.contracts.IntRange
@@ -8,6 +9,7 @@ import ru.lazyhat.compukters.api.contracts.IntRange
 @GuestDevice("aeronautics:wheel_steering", bindings = "WheelSteeringBindings")
 interface WheelSteering {
     /** Sets the signed native steering input of the wheel mount. Zero centers the wheel. */
+    @Controlled
     @GuestCall(binding = "wheelSteer")
     fun steer(
         @IntRange(min = -15, max = 15) signal: Int,

@@ -52,9 +52,9 @@ class AeronauticsAddon {
                 add(DockingEndpoint.contract)
                 if (offroad) add(WheelSteeringEndpoint.contract)
             }
-        CompuktersAddonRegistry.register(
+        CompuktersAddonRegistry.registerShared(
             AeronauticsAddonContract.guestApi(AeronauticsAddon::class.java),
-            CompuktersAddonHostFactory { AeronauticsAddonContract.host(ServoHost(it)) },
+            CompuktersAddonHostFactory { AeronauticsAddonContract.host(ServoHost(it), it) },
             CompuktersPeripheralProvider { contact ->
                 if (!contact.level.hasChunkAt(contact.position)) {
                     null
@@ -94,14 +94,15 @@ internal class ServoEndpoint(
     override val identity: Any get() = entity
     private val child = entity.subLevelID
     private var stale = false
-    lateinit var session: BearingSession
-        private set
+    private var ownedSession: BearingSession? = null
+    val session: BearingSession get() = checkNotNull(ownedSession) { "Servo has no commanded motion" }
+    val controlling: Boolean get() = ownedSession != null
 
     override fun valid(): Boolean {
         if (!stale &&
             (
                 entity.isRemoved || !entity.isAssembled || entity.subLevelID != child || !reachable() ||
-                    (::session.isInitialized && (entity as BearingAccess).getServoSession() !== session)
+                    (controlling && (entity as BearingAccess).getServoSession() !== session)
             )
         ) {
             stale = true
@@ -116,12 +117,22 @@ internal class ServoEndpoint(
             FiniteRotation(sample.angle).apply {
                 observe(sample.angle, sample.velocity, checkNotNull(entity.level).gameTime)
             }
-        session = BearingSession(checkNotNull(child), motion, ::valid)
+        ownedSession = BearingSession(checkNotNull(child), motion, ::valid)
         (entity as BearingAccess).setServoSession(session)
     }
 
     override fun release() {
-        if (::session.isInitialized) BearingPhysics.release(entity, session)
+        val previous = ownedSession ?: return
+        ownedSession = null
+        BearingPhysics.release(entity, previous)
+    }
+
+    fun observe(): FiniteRotation {
+        (entity as BearingAccess).getServoSession()?.let { return it.motion }
+        val sample = checkNotNull(BearingPhysics.sample(entity)) { "Servo physics is not initialized" }
+        return FiniteRotation(sample.angle).apply {
+            observe(sample.angle, sample.velocity, checkNotNull(entity.level).gameTime)
+        }
     }
 
     fun active(): FiniteRotation {
@@ -139,9 +150,6 @@ internal class ServoEndpoint(
 internal class ServoHost(
     private val computer: CompuktersComputerContext,
 ) : AeronauticsCapabilityHandler {
-    private val endpoints = mutableSetOf<ServoEndpoint>()
-    private val steeringEndpoints = mutableSetOf<WheelSteeringEndpoint>()
-
     override fun dockFluidState(handle: Int): AddonCallResult<DockingFluidState> {
         check(computer.level.server.isSameThread)
         return try {
@@ -162,7 +170,7 @@ internal class ServoHost(
 
     override fun state(handle: Int): AddonCallResult<ServoState> =
         withServo(handle) { endpoint ->
-            val motion = endpoint.active()
+            val motion = endpoint.observe()
             addonCompleted(
                 ServoState(
                     motion.tick,
@@ -213,15 +221,30 @@ internal class ServoHost(
         withServo(handle) { endpoint ->
             require(timeoutTicks in 1..72000) { "Invalid servo timeout" }
             check(endpoint.active().active) { "Servo has no commanded motion" }
+            val session = endpoint.session
             val deadline = computer.level.gameTime + timeoutTicks
             addonPending {
                 try {
                     val current = computer.peripheral(contract, handle)
                     when {
-                        current !== endpoint -> addonPollFailed(HostFailureKind.UNAVAILABLE, "Servo was replaced")
-                        endpoint.active().settled -> addonPollCompleted(true)
-                        computer.level.gameTime >= deadline -> addonPollCompleted(false)
-                        else -> null
+                        current !== endpoint || !current.controlling || current.session !== session -> {
+                            addonPollFailed(
+                                HostFailureKind.UNAVAILABLE,
+                                "Servo was replaced",
+                            )
+                        }
+
+                        endpoint.active().settled -> {
+                            addonPollCompleted(true)
+                        }
+
+                        computer.level.gameTime >= deadline -> {
+                            addonPollCompleted(false)
+                        }
+
+                        else -> {
+                            null
+                        }
                     }
                 } catch (failure: CompuktersPeripheralAccessException) {
                     addonPollFailed(failure.kind, failure.message)
@@ -234,7 +257,6 @@ internal class ServoHost(
     override fun close(handle: Int): AddonCallResult<Unit> =
         withServo(handle) {
             computer.closePeripheral(contract, handle)
-            endpoints.remove(it)
             addonCompleted(Unit)
         }
 
@@ -245,7 +267,6 @@ internal class ServoHost(
         withWheel(handle) {
             if (signal !in -15..15) return@withWheel addonFailed(HostFailureKind.OTHER, "Wheel steering input must be between -15 and 15")
             it.steer(signal)
-            steeringEndpoints.add(it)
             addonCompleted(Unit)
         }
 
@@ -254,7 +275,6 @@ internal class ServoHost(
     override fun wheelSteeringClose(handle: Int): AddonCallResult<Unit> =
         withWheel(handle) {
             computer.closePeripheral(WheelSteeringEndpoint.contract, handle)
-            steeringEndpoints.remove(it)
             addonCompleted(Unit)
         }
 
@@ -271,20 +291,12 @@ internal class ServoHost(
     }
 
     override fun checkpoint(): ByteArray {
-        check(endpoints.isEmpty() && steeringEndpoints.isEmpty()) { "Active Aeronautics actuators do not support hibernation" }
+        check(!computer.hasDeviceControl) { "Active Aeronautics actuators do not support hibernation" }
         return byteArrayOf()
     }
 
     override fun restoreCheckpoint(state: ByteArray) {
         require(state.isEmpty()) { "Aeronautics servo resources do not support restoration" }
-        reset()
-    }
-
-    override fun reset() {
-        endpoints.forEach { it.release() }
-        endpoints.clear()
-        steeringEndpoints.forEach { it.release() }
-        steeringEndpoints.clear()
     }
 
     private fun <T> withServo(
@@ -294,7 +306,6 @@ internal class ServoHost(
         check(computer.level.server.isSameThread)
         return try {
             val endpoint = computer.peripheral(contract, handle)
-            endpoints.add(endpoint)
             action(endpoint)
         } catch (failure: CompuktersPeripheralAccessException) {
             addonFailed(failure.kind, failure.message)

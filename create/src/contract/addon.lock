@@ -40,3 +40,4 @@ operation create create 1 35 tombstone create.fluids.FluidTankBindings.fluidTank
 operation create create 1 36 active create.fluids.FluidTankBindings.fluidTankState fun(Int):FluidTankState
 operation create create 1 37 active create.display.DisplayLinkBindings.displayLinkSetText fun(String):Unit
 operation create create 1 38 active create.trains.TrainStationBindings.trainStationState fun(Int):TrainStationState
+operation create create 1 39 active create.actuators.ActuatorBindings.clutchReleaseControl fun(Int):Unit

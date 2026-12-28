@@ -43,6 +43,20 @@ The default build downloads and checks the SDK from the Compukters release selec
 
 The SDK packages each Guest contract as `META-INF/compukters/addons/<module>.cagb` inside the mod JAR. Keep the module name stable. Only run `:create:updateCompuktersAddonAbiLock` or its equivalent after an intentional ABI change.
 
+## Device control with SDK 10.0
+
+Build these sources with the local SDK until a release includes the new contract.
+Use `CompuktersAddonRegistry.registerShared` for devices that support concurrent observation.
+Mark each immediate `@GuestCall` that takes lasting control with `@Controlled` and pass the
+computer context as the final argument to the generated host factory. Both ordinary
+calls and batched commands use the same host check. Put hardware cleanup in the
+endpoint's release callback. Ordinary independent operations need no annotation.
+
+A read inside `first` or `filter` leaves other programs free to control that device.
+A successful controlled command inside a predicate keeps control even if the predicate
+returns false. Call `release()` to hand control back and keep observing, or queue
+`releaseCommand()` in a batch. For devices with `close()`, closing invalidates all aliases. Older exclusive registrations keep their old behavior.
+
 ## History
 
 The import preserves the original Git commits of all eight addons at Compukters revision `586c90e50`. Earlier releases remain in their original repositories.

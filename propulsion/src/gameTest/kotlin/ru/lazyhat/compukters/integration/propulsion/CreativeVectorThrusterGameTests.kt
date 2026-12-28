@@ -620,12 +620,15 @@ object CreativeVectorThrusterGameTests {
         """
         import propulsion.thrusters.CreativeVectorThruster
         fun main() {
+            val engine = CreativeVectorThruster.named("engine")
+            engine.state()
+            engine.release() // A reader must never drop another controller.
             var busy = false
-            try { CreativeVectorThruster.named("engine") } catch (e: IllegalStateException) { busy = true }
+            try { engine.setThrottle(0.25) } catch (failure: IllegalStateException) { busy = true }
             check(busy)
             println("vector-busy")
             readln()
-            val engine = CreativeVectorThruster.named("engine")
+            engine.state()
             engine.setThrottle(0.25)
             engine.setVector(0.2, -0.2)
             engine.setThrustPn(70.0)

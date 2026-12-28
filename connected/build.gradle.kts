@@ -26,7 +26,7 @@ repositories {
     maven("https://maven.createmod.net")
     maven("https://maven.ithundxr.dev/snapshots")
 }
-compuktersAddon { register("connected", "1.0") }
+compuktersAddon { register("connected") }
 val gameTest by sourceSets.creating
 kotlin.target.compilations.named(gameTest.name) { associateWith(kotlin.target.compilations.getByName("main")) }
 configurations[gameTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())

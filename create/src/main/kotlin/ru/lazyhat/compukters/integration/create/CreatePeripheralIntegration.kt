@@ -72,7 +72,7 @@ object CreatePeripheralIntegration {
         }
 
     fun register() {
-        CompuktersAddonRegistry.register(
+        CompuktersAddonRegistry.registerShared(
             CreateAddonContract.guestApi(CreatePeripheralIntegration::class.java),
             CompuktersAddonHostFactory { computer ->
                 CreateAddonContract.host(
@@ -84,6 +84,7 @@ object CreatePeripheralIntegration {
                         acquireName = { name, kind -> computer.peripheralNamed(contracts.getValue(kind), name) },
                         resolveHandle = { handle, kind -> computer.peripheral(contracts.getValue(kind), handle) },
                     ),
+                    computer,
                 )
             },
             object : CompuktersPeripheralGeometryProvider {

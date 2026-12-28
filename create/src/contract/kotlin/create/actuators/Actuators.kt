@@ -18,6 +18,7 @@
 
 package create.actuators
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
 
@@ -31,12 +32,13 @@ interface Pump {
     fun setReversed(reversed: Boolean): Boolean
 }
 
-/** A normally disengaged programmable clutch. Closing the final handle disengages it. */
+/** A normally disengaged programmable clutch. Releasing control disengages it. */
 @GuestDevice("create:clutch", bindings = "ActuatorBindings")
 interface Clutch {
     @GuestCall(binding = "clutchConnected")
     fun connected(): Boolean
 
+    @Controlled
     @GuestCall(binding = "setClutchConnected")
     fun setConnected(connected: Boolean): Boolean
 }

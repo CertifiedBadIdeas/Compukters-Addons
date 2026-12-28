@@ -18,6 +18,7 @@
 
 package propulsion.thrusters
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
@@ -64,6 +65,7 @@ interface LiquidThruster {
     fun state(): LiquidThrusterState
 
     /** Exclusive program lease; Propulsion retains its native startup/fuel/update cadence. */
+    @Controlled
     @GuestCall(binding = "liquidSetThrottle")
     fun setThrottle(
         @DoubleRange(min = 0.0, max = 1.0) throttle: Double,

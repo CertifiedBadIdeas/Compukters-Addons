@@ -133,12 +133,18 @@ object LiquidThrusterGameTests {
         """
         import propulsion.thrusters.LiquidThruster
         fun main() {
+            val engine = LiquidThruster.named("engine")
+            engine.state()
+            engine.release() // A reader must never drop another controller.
             var busy = false
-            try { LiquidThruster.named("engine") } catch (e: IllegalStateException) { busy = true }
+            try { engine.setThrottle(0.25) } catch (failure: IllegalStateException) { busy = true }
             check(busy)
             println("liquid-busy")
             readln()
-            val engine = LiquidThruster.named("engine")
+            engine.state()
+            engine.setThrottle(0.25)
+            engine.release()
+            engine.state()
             engine.setThrottle(0.25)
             engine.close()
             println("liquid-released")

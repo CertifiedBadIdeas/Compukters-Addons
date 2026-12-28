@@ -18,6 +18,7 @@
 
 package propulsion.thrusters
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.Finite
 import ru.lazyhat.compukters.api.contracts.GuestCall
@@ -63,12 +64,14 @@ interface CreativeVectorThruster {
     fun state(): CreativeVectorThrusterState
 
     /** Claims exclusive program control; normal Propulsion startup rules still apply. */
+    @Controlled
     @GuestCall(binding = "vectorSetThrottle")
     fun setThrottle(
         @DoubleRange(min = 0.0, max = 1.0) throttle: Double,
     ): Unit
 
     /** Local nozzle controls, not world coordinates or degrees. Fractional targets retain upstream Float precision. */
+    @Controlled
     @GuestCall(binding = "vectorSetVector")
     fun setVector(
         @DoubleRange(min = -1.0, max = 1.0) x: Double,
@@ -76,12 +79,14 @@ interface CreativeVectorThruster {
     ): Unit
 
     /** Temporarily overrides creative engine thrust before throttle, bounded by state().maxThrustPn. */
+    @Controlled
     @GuestCall(binding = "vectorSetThrustPn")
     fun setThrustPn(
         @Finite @DoubleRange(min = 0.0) thrust: Double,
     ): Unit
 
     /** Returns the thrust setting to the engine's saved scroll-wheel configuration. */
+    @Controlled
     @GuestCall(binding = "vectorClearThrustOverride")
     fun clearThrustOverride(): Unit
 

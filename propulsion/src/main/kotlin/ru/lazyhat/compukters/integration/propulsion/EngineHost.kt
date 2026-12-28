@@ -45,7 +45,6 @@ import ru.lazyhat.compukters.api.addon.minecraft.CompuktersComputerContext
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralAccessException
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralContract
 import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPeripheralDevice
-import ru.lazyhat.compukters.api.addon.minecraft.CompuktersPersistentPeripheralEndpoint
 import ru.lazyhat.compukters.lang.runtime.vm.HostFailureKind
 
 internal enum class EngineKind(
@@ -89,7 +88,7 @@ internal class EngineEndpoint(
     val kind: EngineKind,
     val entity: BlockEntity,
     private val reachable: () -> Boolean,
-) : CompuktersPersistentPeripheralEndpoint {
+) : ThrusterEndpoint() {
     override val identity: Any get() = entity
     override val persistentIdentity: String get() =
         if (entity is RcsThrusterBlockEntity) {
@@ -113,7 +112,7 @@ internal class EngineEndpoint(
                 true
         }
 
-    fun release() {
+    fun restoreNativeControl() {
         if (attached()) return
         if (entity is RcsThrusterBlockEntity) {
             entity.clearOverrides()
@@ -148,7 +147,7 @@ internal class EngineHost(
     private fun invalid(message: String) = addonFailed(HostFailureKind.OTHER, message)
 
     private fun claim(bound: EngineEndpoint) =
-        !bound.attached() && leases.claim(bound.entity, this, { bound.valid() && !bound.attached() }, bound::release)
+        !bound.attached() && bound.claim(leases, bound.entity, this, { bound.valid() && !bound.attached() }, bound::restoreNativeControl)
 
     private fun <T> access(
         kind: EngineKind,

@@ -73,7 +73,7 @@ Run `./gradlew :propulsion:build` from the [repository root](../README.md). Use 
 Standalone `runGameTestServer` verifies Propulsion devices and Guest records. The snapshot-to-nozzle latency
 probes additionally require the Compukters Sable addon (not only upstream Sable), and register when it is loaded,
 as in the all-addon development stand. Standalone fixtures use the current runtime's Ctrl+C cancellation and
-check competing ownership at peripheral lookup.
+check that contenders can read the engine while only its controller can drive it.
 
 ## Command lists (API 3.3, Compukters 0.7.0)
 
@@ -111,7 +111,7 @@ is authoritative. No observation advances the engine or consumes fuel.
 `setThrottle(0.0..1.0)` acquires exclusive program control. Zero clears even tiny digital commands.
 Propulsion owns fuel consumption, startup, obstruction and force application. Dry engines remain
 observable, with zero usable nominal thrust; the Guest program decides how to handle depletion.
-`close()`, cancellation, disconnect, replacement and unload release the lease and restore native
+`release()`, `close()`, cancellation, disconnect, replacement and unload release the lease and restore native
 redstone. Native redstone may therefore power an engine after program control ends. Program leases
 are not serialized into ship/chunk payloads; compatible VM hibernation checkpoints restore them
 through the normal peripheral identity checks. Existing Creative operation IDs remain unchanged.
@@ -135,6 +135,6 @@ Run `generateCompuktersGuestSources` to inspect the result. Check in `src/contra
 only `updateCompuktersAddonAbiLock` changes selectors/tombstones after an intentional contract edit.
 Every immediate `@GuestCall` gets an ordinary method and a typed batch command factory; `@GuestWait` may wait and is excluded.
 Boundary records are inferred from signatures without an annotation. Batch results support iteration and typed lookup by command identity.
-SDK 0.9 uses command ABI 2; older batch programs must be recompiled.
+Build this version with [SDK 10.0](../README.md#select-the-sdk). Recompile older batch programs.
 The generated host validates declared parameter constraints and derives command eligibility.
 See the [SDK authoring guide](https://certifiedbadideas.github.io/Compukters-Website/docs/nightly/ADDON-DEVELOPMENT/).

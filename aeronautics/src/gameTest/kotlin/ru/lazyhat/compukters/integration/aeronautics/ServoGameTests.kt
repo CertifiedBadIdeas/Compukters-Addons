@@ -76,6 +76,58 @@ object ServoGameTests {
     }
 
     @JvmStatic
+    @GameTest(batch = "wheel_guest", template = "bastion/mobs/empty", templateNamespace = "minecraft", timeoutTicks = 100000)
+    fun steeringInsideRejectedPredicate(helper: GameTestHelper) {
+        val pos = helper.absolutePos(BlockPos(1, 2, 1))
+        val computer = pos.east(2)
+        val level = helper.level
+        val mountBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("offroad:wheel_mount"))
+        level.setBlockAndUpdate(pos, mountBlock.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST))
+        level.setBlockAndUpdate(pos.north(), Blocks.REDSTONE_BLOCK.defaultBlockState())
+        level.setBlockAndUpdate(computer, CompuktersRegistry.COMPUTER.get().defaultBlockState())
+        val mount = level.getBlockEntity(pos) as WheelMountBlockEntity
+        val wheel = WheelSteeringEndpoint(mount) { true }
+        val guest = GuestComputerScenario(helper, BlockPos.ZERO) { computer }
+        val sequence = helper.startSequence()
+        sequence.thenExecuteAfter(15) {
+            helper.assertTrue(wheel.angle() > 25, "Expected native steering")
+            PeripheralNetworkGameTestFixtures.bind(helper, computer, pos)
+        }
+        guest.prepare(
+            sequence,
+            """
+            import aeronautics.offroad.WheelSteering
+            fun main() {
+                val match = WheelSteering.firstOrNull {
+                    it.steer(15)
+                    false
+                }
+                check(match == null)
+                println("wheel-commanded")
+                readln()
+                val wheel = WheelSteering.first()
+                wheel.release()
+                println("wheel-released")
+                readln()
+                check(wheel.angle() > 25.0)
+                wheel.close()
+                println("wheel-closed")
+                readln()
+            }
+            """.trimIndent(),
+        )
+        guest.awaitMarker(sequence, "wheel-commanded")
+        sequence.thenExecuteAfter(20) { helper.assertTrue(wheel.angle() < -25, "Predicate lost steering control") }
+        guest.resume(sequence)
+        guest.awaitMarker(sequence, "wheel-released")
+        sequence.thenExecuteAfter(20) { helper.assertTrue(wheel.angle() > 25, "Release did not restore redstone steering") }
+        guest.resume(sequence)
+        guest.awaitMarker(sequence, "wheel-closed")
+        guest.terminate(sequence)
+        sequence.thenSucceed()
+    }
+
+    @JvmStatic
     @GameTest(batch = "servo_physics", template = "bastion/mobs/empty", templateNamespace = "minecraft", timeoutTicks = 2000)
     fun finitePhysicalTurns(helper: GameTestHelper) = physicalTurns(helper, false)
 
@@ -212,6 +264,7 @@ object ServoGameTests {
             import aeronautics.servo.Servo
             fun main() {
                 val servo = Servo.named("arm")
+                check(!servo.state().controlled)
                 servo.rotateBy(90.0, 90.0)
                 check(servo.awaitStopped(600))
                 val observation = servo.state()
@@ -224,6 +277,9 @@ object ServoGameTests {
                 check(!servo.awaitStopped(10))
                 servo.stop()
                 check(servo.awaitStopped(200))
+                servo.release()
+                check(!servo.state().controlled)
+                servo.stop()
                 servo.close()
                 var stale = false
                 try { servo.state() } catch (failure: compukter.io.IOException) { stale = true }

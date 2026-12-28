@@ -17,6 +17,13 @@ Create/Sable/Propulsion and Aeronautics development, use the
 
 Run `./gradlew :create:build` from the [repository root](../README.md). Use `-Paddon=create` to configure just this addon.
 
+## Device control (API 3.3)
+
+Programs can read a clutch while another program drives it. The first successful
+`setConnected` reserves the clutch until `release()`, program exit or disconnection.
+Releasing the clutch disengages it. The same reference can still read `connected()`
+and request control again. Pump direction and target RPM are independent settings.
+
 ## Fluid tank observations (API 2.2)
 
 `create.fluids.FluidTank.named("fuel").state()` returns the native server tick, fluid registry ID
@@ -55,7 +62,7 @@ Run `generateCompuktersGuestSources` to inspect the result. Check in `src/contra
 only `updateCompuktersAddonAbiLock` changes selectors/tombstones after an intentional contract edit.
 Every immediate `@GuestCall` gets an ordinary method and a typed batch command factory; `@GuestWait` may wait and is excluded.
 Boundary records are inferred from signatures without an annotation. Batch results support iteration and typed lookup by command identity.
-SDK 0.9 uses command ABI 2; older batch programs must be recompiled.
+Build this version with [SDK 10.0](../README.md#select-the-sdk). Recompile older batch programs.
 The generated host validates declared parameter constraints and derives command eligibility.
 See the [SDK authoring guide](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/docs/developers/addon-development.md).
 

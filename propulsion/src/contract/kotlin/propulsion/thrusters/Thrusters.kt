@@ -18,6 +18,7 @@
 
 package propulsion.thrusters
 
+import ru.lazyhat.compukters.api.contracts.Controlled
 import ru.lazyhat.compukters.api.contracts.DoubleRange
 import ru.lazyhat.compukters.api.contracts.GuestCall
 import ru.lazyhat.compukters.api.contracts.GuestDevice
@@ -45,12 +46,14 @@ interface CreativeThruster {
     fun state(): CreativeThrusterState
 
     /** Claims exclusive program control. Propulsion applies its ordinary startup and obstruction rules. */
+    @Controlled
     @GuestCall(binding = "setThrottle")
     fun setThrottle(
         @DoubleRange(min = 0.0, max = 1.0) throttle: Double,
     ): Unit
 
     /** Changes the saved engine setting, independently of the current throttle. */
+    @Controlled
     @GuestCall(binding = "setThrustPercent")
     fun setThrustPercent(
         @IntRange(min = 1, max = 100) percent: Int,

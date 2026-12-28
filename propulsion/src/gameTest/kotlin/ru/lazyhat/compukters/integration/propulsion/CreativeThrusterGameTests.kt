@@ -277,12 +277,15 @@ object CreativeThrusterGameTests {
         """
         import propulsion.thrusters.CreativeThruster
         fun main() {
+            val engine = CreativeThruster.named("engine")
+            engine.state()
+            engine.release() // A reader must never drop another controller.
             var busy = false
-            try { CreativeThruster.named("engine") } catch (failure: IllegalStateException) { busy = true }
+            try { engine.setThrottle(0.25) } catch (failure: IllegalStateException) { busy = true }
             check(busy)
             println("contender-busy")
             readln()
-            val engine = CreativeThruster.named("engine")
+            engine.state()
             check(engine == CreativeThruster.named("engine"))
             check(CreativeThruster.first() == engine)
             check(CreativeThruster.all().size == 1)

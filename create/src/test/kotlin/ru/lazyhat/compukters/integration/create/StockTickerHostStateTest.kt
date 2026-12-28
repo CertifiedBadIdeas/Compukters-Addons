@@ -44,7 +44,7 @@ class StockTickerHostStateTest {
                 ),
             )
         val state = stateFor(ticker)
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val device = state.acquireStockTicker(0).handleValue()
         val snapshot = host.call(16, VmValue.I32(device)).intValue()
 
@@ -82,7 +82,7 @@ class StockTickerHostStateTest {
         val named = FakeItem("minecraft:book", "Named Book", 3)
         val ticker = FakeTicker(mutableListOf(plain, named))
         val state = stateFor(ticker)
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
 
         val device = state.acquireStockTicker(0).handleValue()
         val snapshot = host.call(16, VmValue.I32(device)).intValue()
@@ -118,7 +118,7 @@ class StockTickerHostStateTest {
         val item = FakeItem("minecraft:iron_ingot", "Iron Ingot", 10)
         val ticker = FakeTicker(mutableListOf(item))
         val state = stateFor(ticker)
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val device = state.acquireStockTicker(0).handleValue()
         val snapshot = host.call(16, VmValue.I32(device)).intValue()
 
@@ -152,7 +152,7 @@ class StockTickerHostStateTest {
         assertEquals(HostResponse.IntSuccess(1), host.call(20, VmValue.I32(host.call(16, VmValue.I32(device)).intValue())))
 
         val oversizedState = stateFor(FakeTicker(MutableList(257) { FakeItem("minecraft:stone", "Stone", 1) }))
-        val oversized = CreateAddonContract.host(oversizedState)
+        val oversized = CreateAddonContract.host(oversizedState, TestDeviceControl())
         val oversizedDevice = oversizedState.acquireStockTicker(0).handleValue()
         assertEquals(HostFailureKind.UNAVAILABLE, assertIs<HostResponse.Failure>(oversized.call(16, VmValue.I32(oversizedDevice))).kind)
     }
@@ -173,7 +173,7 @@ class StockTickerHostStateTest {
                     }
                 },
             )
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val oldDevice = state.acquireStockTickerByName("stock").handleValue()
         val oldSnapshot = host.call(16, VmValue.I32(oldDevice)).intValue()
 

@@ -60,7 +60,7 @@ class BoilerHostStateTest {
                     }
                 },
             )
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
 
         val handle = state.acquire(2).handleValue()
         assertEquals(handle, state.acquireByName("main_boiler").handleValue())
@@ -88,7 +88,7 @@ class BoilerHostStateTest {
         val old = FakeBoiler(20f, 2, 10, 2, false, sameTankIdentity)
         var current = old
         val state = CreateHostState { _, kind -> current.takeIf { kind == PeripheralKind.BOILER } }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         val oldHandle = state.acquire(0).handleValue()
         old.connected = false
         current = FakeBoiler(30f, 3, 12, 3, false, sameTankIdentity)
@@ -104,7 +104,7 @@ class BoilerHostStateTest {
         val boiler = FakeBoiler(10f, 1, 6, 1, false)
         var present = false
         val state = CreateHostState { _, kind -> boiler.takeIf { present && kind == PeripheralKind.BOILER } }
-        val host = CreateAddonContract.host(state)
+        val host = CreateAddonContract.host(state, TestDeviceControl())
         assertEquals(HostFailureKind.UNAVAILABLE, assertIs<AddonCallResult.Failed>(state.acquire(0)).kind)
 
         present = true
